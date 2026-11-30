@@ -92,6 +92,12 @@ Available flags & alias:
 
 Manual MAL ID overrides are configured in `database/data/mal_overrides.php` as `'title-slug' => mal_id`.
 
+To expand the shared catalog with additional popular anime and manga (default target `1000` titles) and refresh the offline snapshot `database/data/catalog_extra.json`:
+
+```bash
+php artisan yomika:seed-catalog --target=1000
+```
+
 ---
 
 ## Demo-Filler Titles (10 Extra Entries)

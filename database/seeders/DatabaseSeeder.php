@@ -14,5 +14,9 @@ class DatabaseSeeder extends Seeder
             GenreSeeder::class,
             LibrarySeeder::class,
         ]);
+
+        if (! app()->runningUnitTests() && file_exists(database_path('data/catalog_extra.json'))) {
+            $this->call(CatalogExtraSeeder::class);
+        }
     }
 }
