@@ -1,26 +1,30 @@
 /* ==========================================================================
    YOMIKA — Liquid Glass on a Wallpaper Design System
-   Light, clear, wallpaper-tinted visionOS / iOS-26 frosted glass
+   Crystal-clear transparent visionOS frosted glass + cinematography serifs
    ========================================================================== */
 
 :root {
-    --glass-blur: 24px;
-    --glass-saturate: 170%;
-    --glass-fill-alpha: 0.14;
-    --glass-tint-rgb: 16, 20, 30;
-    --glass-tint-alpha: 0.16;
-    --glass-border: rgba(255, 255, 255, 0.28);
-    --glass-highlight: rgba(255, 255, 255, 0.45);
-    --glass-bottom-edge: rgba(255, 255, 255, 0.12);
-    --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.26), 0 8px 24px rgba(0, 0, 0, 0.14);
+    --font-header: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-subheader: "Playfair Display", Georgia, "Times New Roman", serif;
+    --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+
+    --glass-blur: 18px;
+    --glass-saturate: 165%;
+    --glass-fill-alpha: 0.035;
+    --glass-tint-rgb: 8, 12, 22;
+    --glass-tint-alpha: 0.14;
+    --glass-border: rgba(255, 255, 255, 0.24);
+    --glass-highlight: rgba(255, 255, 255, 0.38);
+    --glass-bottom-edge: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.18);
 
     --radius-panel: 28px;
     --radius-card: 20px;
     --radius-pill: 999px;
 
     --text: #ffffff;
-    --text-dim: rgba(255, 255, 255, 0.74);
-    --text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    --text-dim: rgba(255, 255, 255, 0.84);
+    --text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72), 0 1px 3px rgba(0, 0, 0, 0.55);
 
     --accent: #22e564;
     --accent-hover: #38f276;
@@ -38,10 +42,10 @@
 
 html[data-text-mode="dark"] {
     --text: #0f172a;
-    --text-dim: rgba(15, 23, 42, 0.74);
-    --text-shadow: 0 1px 3px rgba(255, 255, 255, 0.45);
-    --glass-border: rgba(15, 23, 42, 0.18);
-    --glass-highlight: rgba(255, 255, 255, 0.65);
+    --text-dim: rgba(15, 23, 42, 0.78);
+    --text-shadow: 0 1px 4px rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(15, 23, 42, 0.2);
+    --glass-highlight: rgba(255, 255, 255, 0.62);
     --glass-bottom-edge: rgba(15, 23, 42, 0.10);
 }
 
@@ -60,9 +64,43 @@ body {
     min-height: 100%;
     margin: 0;
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-shadow: var(--text-shadow);
+}
+
+/* Cinematography Typography Hierarchy */
+h1,
+.font-display {
+    font-family: var(--font-header);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+}
+
+h2,
+h3,
+h4,
+.font-subheader {
+    font-family: var(--font-subheader);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+p,
+.font-editorial {
+    font-family: var(--font-body);
+    line-height: 1.65;
+}
+
+input,
+select,
+textarea,
+button {
+    font-family: var(--font-body);
 }
 
 /* ---------- Full-bleed Wallpaper Stage (never blurred, max 8% scrim) ---------- */
@@ -96,20 +134,19 @@ body {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: rgba(10, 14, 24, 0.08);
+    background: rgba(8, 10, 18, 0.06);
     pointer-events: none;
 }
 
-/* ---------- Glass Surfaces ---------- */
+/* ---------- Glass Surfaces (Crystal Transparent, No Whitewash) ---------- */
 .glass,
-.glass-strong,
 .glass-pill {
     position: relative;
     background:
         linear-gradient(
             180deg,
             rgba(255, 255, 255, var(--glass-fill-alpha)) 0%,
-            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.72)) 100%
+            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.45)) 100%
         ),
         rgba(var(--glass-tint-rgb), var(--glass-tint-alpha));
     border: 1px solid var(--glass-border);
@@ -117,8 +154,8 @@ body {
         inset 0 1px 0 var(--glass-highlight),
         inset 0 -1px 0 var(--glass-bottom-edge),
         var(--glass-shadow);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.05);
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.05);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 .glass {
@@ -131,35 +168,58 @@ body {
     background:
         linear-gradient(
             180deg,
-            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.92)) 0%,
-            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.6)) 100%
+            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.85)) 0%,
+            rgba(255, 255, 255, calc(var(--glass-fill-alpha) * 0.35)) 100%
         ),
-        rgba(var(--glass-tint-rgb), calc(var(--glass-tint-alpha) * 0.92));
-    border: 1px solid var(--glass-border);
+        rgba(var(--glass-tint-rgb), calc(var(--glass-tint-alpha) * 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow:
-        inset 0 1px 0 var(--glass-highlight),
-        inset 0 -1px 0 var(--glass-bottom-edge),
-        0 14px 36px rgba(0, 0, 0, 0.18);
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
+/* Strong glass for dropdowns, modals, and toasts so underlying content never bleeds through */
 .glass-strong {
+    position: relative;
     border-radius: var(--radius-panel);
     background:
         linear-gradient(
             180deg,
-            rgba(255, 255, 255, min(0.32, calc(var(--glass-fill-alpha) + 0.08))) 0%,
-            rgba(255, 255, 255, calc(var(--glass-fill-alpha) + 0.02)) 100%
+            rgba(255, 255, 255, calc(var(--glass-fill-alpha) + 0.05)) 0%,
+            rgba(255, 255, 255, calc(var(--glass-fill-alpha) + 0.01)) 100%
         ),
-        rgba(var(--glass-tint-rgb), min(0.45, calc(var(--glass-tint-alpha) + 0.10)));
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(var(--glass-saturate)) brightness(1.06);
-    backdrop-filter: blur(calc(var(--glass-blur) * 1.15)) saturate(var(--glass-saturate)) brightness(1.06);
+        rgba(12, 16, 28, min(0.76, calc(var(--glass-tint-alpha) + 0.56)));
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 24px 60px rgba(0, 0, 0, 0.48);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.3)) saturate(180%);
+    backdrop-filter: blur(calc(var(--glass-blur) * 1.3)) saturate(180%);
+}
+
+html[data-text-mode="dark"] .glass-strong {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.7) 100%);
+    border-color: rgba(15, 23, 42, 0.2);
 }
 
 .glass-pill {
     border-radius: var(--radius-pill);
 }
 
-/* Specular diagonal sheen */
+.continue-pill {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+        rgba(10, 14, 24, 0.62);
+}
+
+html[data-text-mode="dark"] .continue-pill {
+    background: rgba(255, 255, 255, 0.72);
+}
+
+/* Subtle specular diagonal sheen (never milky) */
 .glass::before,
 .glass-strong::before,
 .glass-pill::before,
@@ -168,9 +228,13 @@ body {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 40%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 34%);
     pointer-events: none;
     z-index: 0;
+}
+
+.glass-card::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 28%);
 }
 
 .glass > *,
@@ -178,24 +242,23 @@ body {
 .glass-pill > *,
 .glass-card > * {
     position: relative;
-    z-index: 1;
 }
 
 /* Optional Chromium SVG Refraction Lens — ONLY on floating nav & Continue pill */
 @supports (backdrop-filter: url(#lens)) {
     .glass-lens {
-        -webkit-backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.06);
-        backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(1.06);
+        -webkit-backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
     }
 }
 
 /* ---------- Controls: Inputs, Buttons, Tabs, Toggles ---------- */
 .glass-input {
     width: 100%;
-    padding: 0.625rem 0.95rem;
+    padding: 0.58rem 0.95rem;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(8, 12, 22, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: var(--text);
     text-shadow: none;
     outline: none;
@@ -204,23 +267,23 @@ body {
 
 .glass-input::placeholder {
     color: var(--text-dim);
-    opacity: 0.78;
+    opacity: 0.76;
 }
 
 .glass-input:focus {
-    background: rgba(255, 255, 255, 0.19);
+    background: rgba(8, 12, 22, 0.34);
     border-color: rgba(255, 255, 255, 0.62);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
 }
 
 select.glass-input option {
-    background: #1c2230;
+    background: #141926;
     color: #ffffff;
 }
 
 html[data-text-mode="dark"] .glass-input {
-    background: rgba(255, 255, 255, 0.35);
-    border-color: rgba(15, 23, 42, 0.22);
+    background: rgba(255, 255, 255, 0.48);
+    border-color: rgba(15, 23, 42, 0.24);
 }
 
 .glass-btn {
@@ -228,22 +291,22 @@ html[data-text-mode="dark"] .glass-input {
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    padding: 0.55rem 1.15rem;
+    padding: 0.52rem 1.15rem;
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--glass-border);
     color: var(--text);
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     line-height: 1.25;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
     transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
     text-decoration: none;
 }
 
 .glass-btn:hover {
-    background: rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.18);
     transform: translateY(-1px);
 }
 
@@ -256,14 +319,14 @@ html[data-text-mode="dark"] .glass-input {
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    padding: 0.58rem 1.3rem;
+    padding: 0.56rem 1.35rem;
     border-radius: var(--radius-pill);
     background: linear-gradient(135deg, var(--accent) 0%, #17cf56 100%);
     border: 1px solid rgba(255, 255, 255, 0.45);
     color: var(--accent-ink);
     text-shadow: none;
     font-weight: 700;
-    font-size: 0.875rem;
+    font-size: 0.9rem;
     line-height: 1.25;
     cursor: pointer;
     box-shadow:
@@ -298,7 +361,8 @@ html[data-text-mode="dark"] .glass-input {
 .glass-tab {
     position: relative;
     padding: 0.65rem 0.15rem;
-    font-size: 0.925rem;
+    font-family: var(--font-subheader);
+    font-size: 0.96rem;
     font-weight: 600;
     color: var(--text-dim);
     white-space: nowrap;
@@ -338,7 +402,7 @@ html[data-text-mode="dark"] .glass-input {
     height: 28px;
     border-radius: 999px;
     padding: 3px;
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.34);
     cursor: pointer;
     transition: background-color 180ms ease, border-color 180ms ease;
@@ -370,7 +434,7 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     width: 100%;
     height: 7px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.16);
     overflow: hidden;
 }
@@ -388,13 +452,13 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.22rem 0.68rem;
+    padding: 0.2rem 0.68rem;
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    letter-spacing: 0.02em;
+    background: rgba(8, 12, 22, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: var(--text);
 }
 
@@ -411,15 +475,15 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     aspect-ratio: 2 / 3;
     border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26), 0 4px 10px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32), 0 4px 10px rgba(0, 0, 0, 0.16);
     transition: transform 240ms cubic-bezier(0.22, 0.68, 0, 1.2), box-shadow 240ms ease;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(8, 12, 22, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 .poster-card:hover {
     transform: translateY(-6px) rotate(-0.75deg) scale(1.015);
-    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.34), 0 8px 18px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42), 0 8px 18px rgba(0, 0, 0, 0.22);
 }
 
 .poster-card img {
@@ -434,7 +498,7 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     inset-inline: 0;
     bottom: 0;
     padding: 0.75rem;
-    background: rgba(16, 20, 30, 0.45);
+    background: rgba(10, 14, 24, 0.64);
     border-top: 1px solid rgba(255, 255, 255, 0.24);
     -webkit-backdrop-filter: blur(14px) saturate(155%);
     backdrop-filter: blur(14px) saturate(155%);
@@ -442,7 +506,7 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     opacity: 0;
     transition: transform 200ms ease, opacity 200ms ease;
     color: #ffffff;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
 .poster-card:hover .poster-hover-strip,
@@ -466,14 +530,14 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 
 .nav-rail-item:hover {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.16);
     transform: scale(1.06);
 }
 
 .nav-rail-item.is-active {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.32);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .nav-tooltip {
@@ -483,10 +547,10 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     transform: translateY(-50%) translateX(-4px);
     padding: 0.3rem 0.7rem;
     border-radius: 999px;
-    background: rgba(18, 24, 38, 0.82);
+    background: rgba(12, 16, 28, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.24);
     color: #ffffff;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
     pointer-events: none;
@@ -506,14 +570,14 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     .glass-strong,
     .glass-pill,
     .glass-card {
-        background: rgba(26, 33, 50, 0.86);
+        background: rgba(16, 21, 34, 0.88);
     }
 
     html[data-text-mode="dark"] .glass,
     html[data-text-mode="dark"] .glass-strong,
     html[data-text-mode="dark"] .glass-pill,
     html[data-text-mode="dark"] .glass-card {
-        background: rgba(245, 247, 252, 0.9);
+        background: rgba(245, 247, 252, 0.92);
     }
 }
 
@@ -524,14 +588,14 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     .glass-card {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        background: rgba(24, 30, 44, 0.9);
+        background: rgba(16, 21, 34, 0.92);
     }
 
     html[data-text-mode="dark"] .glass,
     html[data-text-mode="dark"] .glass-strong,
     html[data-text-mode="dark"] .glass-pill,
     html[data-text-mode="dark"] .glass-card {
-        background: rgba(248, 250, 252, 0.94);
+        background: rgba(248, 250, 252, 0.95);
     }
 }
 

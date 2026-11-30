@@ -14,39 +14,39 @@
     </div>
 
     {{-- Filters --}}
-    <form action="{{ route('catalog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Title, alt title, creator..." class="glass-input lg:col-span-2 text-sm">
+    <form action="{{ route('catalog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Title, alt title, creator..." class="glass-input lg:col-span-3 text-sm">
 
-        <select name="media_type" class="glass-input text-sm">
+        <select name="media_type" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Types</option>
             @foreach (\App\Enums\MediaType::cases() as $mt)
                 <option value="{{ $mt->value }}" @selected(request('media_type') === $mt->value)>{{ $mt->label() }}</option>
             @endforeach
         </select>
 
-        <select name="genre" class="glass-input text-sm">
+        <select name="genre" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Genres</option>
             @foreach ($genres as $g)
                 <option value="{{ $g->slug }}" @selected(request('genre') === $g->slug)>{{ $g->name }}</option>
             @endforeach
         </select>
 
-        <select name="format" class="glass-input text-sm">
-            <option value="">All Formats</option>
+        <select name="format" class="glass-input lg:col-span-1 text-sm">
+            <option value="">Format</option>
             @foreach ($formats as $fmt)
                 <option value="{{ $fmt }}" @selected(request('format') === $fmt)>{{ $fmt }}</option>
             @endforeach
         </select>
 
-        <select name="year" class="glass-input text-sm">
-            <option value="">Any Year</option>
+        <select name="year" class="glass-input lg:col-span-1 text-sm">
+            <option value="">Year</option>
             @foreach ($years as $yr)
                 <option value="{{ $yr }}" @selected((string) request('year') === (string) $yr)>{{ $yr }}</option>
             @endforeach
         </select>
 
-        <div class="flex gap-2">
-            <select name="sort" class="glass-input text-sm flex-1">
+        <div class="flex gap-2 lg:col-span-3">
+            <select name="sort" class="glass-input text-sm flex-1 min-w-[115px]">
                 <option value="popular" @selected($sort === 'popular')>Popular</option>
                 <option value="rating" @selected($sort === 'rating')>Top Rated</option>
                 <option value="latest" @selected($sort === 'latest')>Recently Added</option>

@@ -15,7 +15,7 @@
             var serverWp = @json($serverWallpaper);
             var wp = serverWp ? 'url("' + serverWp + '")' : 'none';
             try {
-                var raw = localStorage.getItem('yomika_glass_v1');
+                var raw = localStorage.getItem('yomika_glass_v2');
                 if (raw) {
                     var cfg = JSON.parse(raw);
                     if (cfg.blur) root.style.setProperty('--glass-blur', cfg.blur + 'px');
@@ -30,6 +30,9 @@
         })();
     </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -158,10 +161,10 @@
             @endif
 
             {{-- Top Glass Bar --}}
-            <header class="px-4 sm:px-7 py-4 border-b border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <header class="px-4 sm:px-7 py-4 border-b border-white/15 flex flex-wrap items-center justify-between gap-3 relative z-40">
                 <div class="flex items-center gap-4 min-w-0">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight hover:opacity-90">
-                        <span class="w-8 h-8 rounded-full bg-white/25 border border-white/40 flex items-center justify-center text-sm shadow-inner">Y</span>
+                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-xl font-display font-bold tracking-tight hover:opacity-90">
+                        <span class="w-8 h-8 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-sm shadow-inner">Y</span>
                         <span>{{ $appSiteName ?? 'YOMIKA' }}</span>
                     </a>
 
@@ -177,8 +180,8 @@
 
                 {{-- Search + Notifications + User Pill --}}
                 <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-                    <form action="{{ route('catalog.index') }}" method="GET" class="relative w-full max-w-[230px] hidden sm:block">
-                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search anime, manga, studio..."
+                    <form action="{{ route('catalog.index') }}" method="GET" class="relative w-full max-w-[260px] hidden sm:block">
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search titles, studios..."
                                class="glass-input !py-1.5 !pl-9 !pr-3 !rounded-full text-sm">
                         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-70 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
@@ -246,7 +249,7 @@
                                     <div class="text-xs opacity-75 truncate">{{ '@' . auth()->user()->username }}</div>
                                 </div>
                                 <a href="{{ route('profile.show') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Profile</a>
-                                <a href="{{ route('settings.edit') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Settings &amp; Glass Tuner</a>
+                                <a href="{{ route('settings.edit') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Settings</a>
                                 <a href="{{ route('progress.history') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Progress History</a>
                                 <a href="{{ route('activity.index') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Activity Log</a>
                                 @if (auth()->user()->isAdmin())
@@ -270,7 +273,7 @@
             </header>
 
             {{-- Page Body --}}
-            <main class="p-4 sm:p-7">
+            <main class="p-4 sm:p-7 relative z-10">
                 @if ($errors->any())
                     <div class="glass-card border-rose-400/50 bg-rose-500/15 p-4 mb-5 text-sm">
                         <div class="font-bold mb-1">Please review the highlighted fields:</div>
@@ -336,7 +339,7 @@
                     }
                  }"
                  class="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-lg px-2">
-                <div class="glass-pill glass-lens px-3 py-2 flex items-center gap-3">
+                <div class="glass-pill continue-pill glass-lens px-3 py-2 flex items-center gap-3">
                     <a href="{{ route('catalog.show', $cTitle->slug) }}" class="shrink-0">
                         <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow">
                     </a>
@@ -456,10 +459,10 @@
 
     <script>
         window.yomikaGlass = {
-            defaults: { blur: 24, fillAlpha: 0.14, tintAlpha: 0.16, textMode: 'light', wallpaperUrl: null },
+            defaults: { blur: 18, fillAlpha: 0.035, tintAlpha: 0.14, textMode: 'light', wallpaperUrl: null },
             load() {
                 try {
-                    const raw = localStorage.getItem('yomika_glass_v1');
+                    const raw = localStorage.getItem('yomika_glass_v2');
                     return Object.assign({}, this.defaults, raw ? JSON.parse(raw) : {});
                 } catch (e) {
                     return Object.assign({}, this.defaults);
@@ -478,11 +481,11 @@
                 const targetUrl = cfg.wallpaperUrl || window.__yomikaServerWallpaper;
                 this.crossfadeWallpaper(targetUrl);
                 try {
-                    localStorage.setItem('yomika_glass_v1', JSON.stringify(cfg));
+                    localStorage.setItem('yomika_glass_v2', JSON.stringify(cfg));
                 } catch (e) {}
             },
             reset() {
-                try { localStorage.removeItem('yomika_glass_v1'); } catch (e) {}
+                try { localStorage.removeItem('yomika_glass_v2'); } catch (e) {}
                 const cfg = Object.assign({}, this.defaults);
                 this.apply(cfg);
                 return cfg;

@@ -135,7 +135,7 @@
                         <span>Glass Frost Fill</span>
                         <span x-text="Math.round(cfg.fillAlpha * 100) + '%'"></span>
                     </div>
-                    <input type="range" min="0.04" max="0.36" step="0.01" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-[#22e564]">
+                    <input type="range" min="0" max="0.24" step="0.005" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-[#22e564]">
                 </div>
 
                 {{-- Tint Amount Slider (0-40%) --}}

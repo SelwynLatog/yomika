@@ -19,7 +19,7 @@
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('stats.index') }}" class="glass-btn text-xs">Stats</a>
-            <a href="{{ route('settings.edit') }}" class="glass-btn-primary text-xs">Edit Profile &amp; Glass</a>
+            <a href="{{ route('settings.edit') }}" class="glass-btn-primary text-xs">Edit Profile</a>
         </div>
     </div>
 

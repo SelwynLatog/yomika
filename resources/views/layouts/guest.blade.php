@@ -15,7 +15,7 @@
             var serverWp = @json($serverWallpaper);
             var wp = serverWp ? 'url("' + serverWp + '")' : 'none';
             try {
-                var raw = localStorage.getItem('yomika_glass_v1');
+                var raw = localStorage.getItem('yomika_glass_v2');
                 if (raw) {
                     var cfg = JSON.parse(raw);
                     if (cfg.blur) root.style.setProperty('--glass-blur', cfg.blur + 'px');
@@ -29,6 +29,9 @@
         })();
     </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
