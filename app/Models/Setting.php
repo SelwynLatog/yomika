@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+class Setting extends Model
+{
+    protected $fillable = [
+        'key',
+        'value',
+    ];
+
+    public static function getValue(string $key, mixed $default = null): mixed
+    {
+        $all = static::allKeyed();
+
+        return array_key_exists($key, $all) ? $all[$key] : $default;
+    }
+
+    public static function setValue(string $key, mixed $value): self
+    {
+        $record = static::query()->updateOrCreate(
+            ['key' => $key],
+            ['value' => is_bool($value) ? ($value ? '1' : '0') : ($value === null ? null : (string) $value)]
+        );
+
+        Cache::forget('yomika_settings_all');
+
+        return $record;
+    }
+
+    public static function allKeyed(): array
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return [];
+            }
+
+            return Cache::rememberForever('yomika_settings_all', function () {
+                return static::query()->pluck('value', 'key')->all();
+            });
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+}
