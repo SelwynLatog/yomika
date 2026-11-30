@@ -88,8 +88,9 @@ Available flags & alias:
 - `--covers-only` (or alias `php artisan yomika:fetch-covers`) — download cover images only
 - `--dry-run` — preview MAL matches without modifying files or database rows
 - `--slug=<slug>` — sync a single title by slug
+- `--source=auto|jikan|anilist` — use Jikan API v4 first and fall back automatically to AniList GraphQL (`idMal` matched) if Jikan is unreachable (`auto` by default)
 
-Manual MAL ID overrides can be added to `database/data/mal_overrides.php` as `'title-slug' => mal_id`.
+Manual MAL ID overrides are configured in `database/data/mal_overrides.php` as `'title-slug' => mal_id`.
 
 ---
 
