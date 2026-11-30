@@ -7,7 +7,6 @@ use App\Models\Genre;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -42,9 +41,6 @@ class GenreController extends Controller
 
         $activityLogger->log($request->user(), 'admin_genre_created', "Created genre \"{$genre->name}\".", $genre);
 
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
-
         return back()->with('toast', ['type' => 'success', 'message' => "Genre \"{$genre->name}\" added."]);
     }
 
@@ -62,9 +58,6 @@ class GenreController extends Controller
 
         $activityLogger->log($request->user(), 'admin_genre_updated', "Updated genre \"{$genre->name}\".", $genre);
 
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
-
         return back()->with('toast', ['type' => 'success', 'message' => 'Genre updated.']);
     }
 
@@ -74,9 +67,6 @@ class GenreController extends Controller
         $genre->delete();
 
         $activityLogger->log($request->user(), 'admin_genre_deleted', "Deleted genre \"{$name}\".");
-
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
 
         return back()->with('toast', ['type' => 'info', 'message' => "Genre \"{$name}\" deleted."]);
     }

@@ -13,7 +13,6 @@ use App\Models\TitleRelation;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -93,9 +92,6 @@ class TitleController extends Controller
             return $title;
         });
 
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
-
         return redirect()->route('admin.titles.edit', $title)
             ->with('toast', ['type' => 'success', 'message' => "Created \"{$title->title}\"."]);
     }
@@ -150,9 +146,6 @@ class TitleController extends Controller
             $activityLogger->log($request->user(), 'admin_title_updated', "Updated catalog title \"{$title->title}\".", $title);
         });
 
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
-
         return redirect()->route('admin.titles.edit', $title)
             ->with('toast', ['type' => 'success', 'message' => 'Catalog title updated.']);
     }
@@ -163,9 +156,6 @@ class TitleController extends Controller
         $title->delete();
 
         $activityLogger->log($request->user(), 'admin_title_deleted', "Archived catalog title \"{$name}\".");
-
-        Cache::forget('home_discover_v1');
-        Cache::forget('catalog_filter_meta_v1');
 
         return redirect()->route('admin.titles.index')
             ->with('toast', ['type' => 'info', 'message' => "\"{$name}\" moved to archive."]);

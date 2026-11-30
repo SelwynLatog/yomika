@@ -16,7 +16,6 @@ use App\Models\Title;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -115,17 +114,9 @@ class CatalogController extends Controller
 
         $titles = $query->paginate($perPage)->withQueryString();
 
-        $filterMeta = Cache::remember('catalog_filter_meta_v1', 300, function () {
-            return [
-                'genres' => Genre::query()->orderBy('name')->get(['id', 'name', 'slug']),
-                'years' => Title::query()->whereNotNull('release_year')->distinct()->orderByDesc('release_year')->pluck('release_year'),
-                'formats' => Title::query()->whereNotNull('format')->distinct()->orderBy('format')->pluck('format'),
-            ];
-        });
-
-        $genres = $filterMeta['genres'];
-        $years = $filterMeta['years'];
-        $formats = $filterMeta['formats'];
+        $genres = Genre::query()->orderBy('name')->get(['id', 'name', 'slug']);
+        $years = Title::query()->whereNotNull('release_year')->distinct()->orderByDesc('release_year')->pluck('release_year');
+        $formats = Title::query()->whereNotNull('format')->distinct()->orderBy('format')->pluck('format');
 
         $userLibraryMap = Auth::check()
             ? LibraryEntry::query()->forUser(Auth::user())->whereIn('title_id', $titles->pluck('id'))->get()->keyBy('title_id')
