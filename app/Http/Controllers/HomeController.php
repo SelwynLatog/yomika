@@ -35,9 +35,9 @@ class HomeController extends Controller
 
         $topRatedTitles = Title::query()
             ->with(['genres', 'creators'])
+            ->whereHas('libraryEntries', fn ($q) => $q->whereNotNull('rating'), '>=', 2)
             ->withCount(['libraryEntries as raters_count' => fn ($q) => $q->whereNotNull('rating')])
             ->withAvg('libraryEntries', 'rating')
-            ->having('raters_count', '>=', 2)
             ->orderByDesc('library_entries_avg_rating')
             ->limit(12)
             ->get();
