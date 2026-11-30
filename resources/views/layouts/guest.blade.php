@@ -9,6 +9,9 @@
     @php
         $serverWallpaper = $appWallpaperUrl ?? null;
     @endphp
+    @if ($serverWallpaper)
+        <link rel="preload" as="image" href="{{ $serverWallpaper }}">
+    @endif
     <script>
         (function () {
             var root = document.documentElement;
@@ -25,6 +28,7 @@
                     if (cfg.wallpaperUrl) wp = 'url("' + cfg.wallpaperUrl + '")';
                 }
             } catch (e) {}
+            if (wp !== 'none') root.classList.add('has-wallpaper');
             root.style.setProperty('--wallpaper', wp);
         })();
     </script>

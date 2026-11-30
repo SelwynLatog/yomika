@@ -12,7 +12,7 @@
     --glass-saturate: 165%;
     --glass-fill-alpha: 0.035;
     --glass-tint-rgb: 8, 12, 22;
-    --glass-tint-alpha: 0.14;
+    --glass-tint-alpha: 0.16;
     --glass-border: rgba(255, 255, 255, 0.24);
     --glass-highlight: rgba(255, 255, 255, 0.38);
     --glass-bottom-edge: rgba(255, 255, 255, 0.08);
@@ -23,8 +23,8 @@
     --radius-pill: 999px;
 
     --text: #ffffff;
-    --text-dim: rgba(255, 255, 255, 0.84);
-    --text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72), 0 1px 3px rgba(0, 0, 0, 0.55);
+    --text-dim: rgba(255, 255, 255, 0.86);
+    --text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82), 0 1px 3px rgba(0, 0, 0, 0.68);
 
     --accent: #22e564;
     --accent-hover: #38f276;
@@ -121,13 +121,33 @@ button {
     font-family: var(--font-body);
 }
 
-/* ---------- Full-bleed Wallpaper Stage (never blurred, max 8% scrim) ---------- */
+/* Smooth cross-document MPA page transitions (Edge/Chrome) */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+    animation-timing-function: ease-out;
+}
+
+/* ---------- Full-bleed Wallpaper Stage (neutral dark base prevents color flash) ---------- */
+html.has-wallpaper,
+html.has-wallpaper body {
+    background-color: #12141a;
+}
+
 .wallpaper-stage {
     position: fixed;
     inset: 0;
     z-index: -2;
     pointer-events: none;
     overflow: hidden;
+    background: #12141a;
+}
+
+html:not(.has-wallpaper) .wallpaper-stage {
     background:
         radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.85) 0%, transparent 45%),
         radial-gradient(circle at 82% 18%, rgba(196, 181, 253, 0.82) 0%, transparent 48%),
@@ -144,6 +164,8 @@ button {
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
+    filter: blur(3px);
+    transform: scale(1.02);
     transition: opacity 600ms ease;
     pointer-events: none;
 }
@@ -152,7 +174,7 @@ button {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: rgba(8, 10, 18, 0.06);
+    background: rgba(8, 10, 16, 0.08);
     pointer-events: none;
 }
 

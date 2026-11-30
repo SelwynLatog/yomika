@@ -9,6 +9,9 @@
     @php
         $serverWallpaper = $appWallpaperUrl ?? null;
     @endphp
+    @if ($serverWallpaper)
+        <link rel="preload" as="image" href="{{ $serverWallpaper }}">
+    @endif
     <script>
         (function () {
             var root = document.documentElement;
@@ -25,6 +28,7 @@
                     if (cfg.wallpaperUrl) wp = 'url("' + cfg.wallpaperUrl + '")';
                 }
             } catch (e) {}
+            if (wp !== 'none') root.classList.add('has-wallpaper');
             root.style.setProperty('--wallpaper', wp);
             window.__yomikaServerWallpaper = serverWp;
         })();
@@ -458,7 +462,7 @@
 
     <script>
         window.yomikaGlass = {
-            defaults: { blur: 18, fillAlpha: 0.035, tintAlpha: 0.14, textMode: 'light', wallpaperUrl: null },
+            defaults: { blur: 18, fillAlpha: 0.035, tintAlpha: 0.16, textMode: 'light', wallpaperUrl: null },
             load() {
                 try {
                     const raw = localStorage.getItem('yomika_glass_v2');
