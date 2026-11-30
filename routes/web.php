@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 // Public discovery & catalog routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/catalog/suggest', [CatalogController::class, 'suggest'])->name('catalog.suggest');
 Route::get('/catalog/{title:slug}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::get('/genres/{genre:slug}', [CatalogController::class, 'genre'])->name('genres.show');
 Route::get('/creators/{creator:slug}', [CatalogController::class, 'creator'])->name('creators.show');

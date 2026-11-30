@@ -13,12 +13,56 @@ use App\Models\LibraryEntry;
 use App\Models\PhysicalVolume;
 use App\Models\Setting;
 use App\Models\Title;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    public function suggest(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->input('q', ''));
+        if (mb_strlen($q) < 1) {
+            return response()->json(['results' => []]);
+        }
+
+        $titles = Title::query()
+            ->withCount('libraryEntries')
+            ->where(function ($query) use ($q) {
+                $query->where('title', 'like', "%{$q}%")
+                    ->orWhere('alternative_title', 'like', "%{$q}%")
+                    ->orWhereHas('creators', fn ($cq) => $cq->where('name', 'like', "%{$q}%"));
+            })
+            ->orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', ["{$q}%"])
+            ->orderByDesc('library_entries_count')
+            ->orderBy('title')
+            ->limit(8)
+            ->get();
+
+        $results = $titles->map(function (Title $t) {
+            $metaParts = array_filter([
+                $t->format ?? $t->media_type->label(),
+                $t->release_year ? (string) $t->release_year : null,
+                $t->episodes_total ? "{$t->episodes_total} eps" : ($t->chapters_total ? "{$t->chapters_total} ch" : null),
+            ]);
+
+            return [
+                'id' => $t->id,
+                'title' => $t->title,
+                'alternative_title' => $t->alternative_title,
+                'media_type' => $t->media_type->label(),
+                'format' => $t->format ?? $t->media_type->label(),
+                'release_year' => $t->release_year,
+                'meta' => implode(' · ', $metaParts),
+                'cover_url' => $t->cover_url,
+                'url' => route('catalog.show', $t->slug),
+            ];
+        })->values()->all();
+
+        return response()->json(['results' => $results]);
+    }
+
     public function index(Request $request): View
     {
         $perPage = max(12, min(60, (int) Setting::getValue('items_per_page', '24')));

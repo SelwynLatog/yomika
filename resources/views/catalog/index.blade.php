@@ -14,8 +14,39 @@
     </div>
 
     {{-- Filters --}}
-    <form action="{{ route('catalog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Title, alt title, creator..." class="glass-input lg:col-span-3 text-sm">
+    <form action="{{ route('catalog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 relative z-20">
+        <div class="relative lg:col-span-3"
+             x-data="searchSuggest({ url: '{{ route('catalog.suggest') }}', initial: @js(request('q', '')) })"
+             @click.outside="open = false">
+            <input type="search" name="q" x-model="query"
+                   @input.debounce.180ms="fetchResults()"
+                   @focus="if (items.length) open = true"
+                   @keydown.arrow-down.prevent="move(1)"
+                   @keydown.arrow-up.prevent="move(-1)"
+                   @keydown.escape="open = false"
+                   autocomplete="off"
+                   placeholder="Title, alt title, creator..." class="glass-input text-sm">
+
+            <div x-show="open && (loading || items.length > 0 || (searched && query.trim().length > 0))" x-cloak x-transition
+                 class="glass-strong absolute left-0 mt-2 w-80 sm:w-96 p-2 z-50 rounded-2xl overflow-hidden">
+                <div x-show="loading" class="px-3 py-2 text-xs opacity-75">Searching...</div>
+                <div x-show="!loading && items.length === 0 && searched" class="px-3 py-2 text-xs opacity-75">No matches found.</div>
+                <div x-show="items.length > 0" class="max-h-72 overflow-y-auto space-y-1">
+                    <template x-for="(item, idx) in items" :key="item.id">
+                        <a :href="item.url"
+                           @mouseenter="activeIndex = idx"
+                           :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
+                           class="flex items-center gap-3 p-2 rounded-xl transition">
+                            <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-semibold text-sm truncate" x-text="item.title"></div>
+                                <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+            </div>
+        </div>
 
         <select name="media_type" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Types</option>
@@ -31,29 +62,29 @@
             @endforeach
         </select>
 
-        <select name="format" class="glass-input lg:col-span-1 text-sm">
-            <option value="">Format</option>
+        <select name="format" class="glass-input lg:col-span-2 text-sm">
+            <option value="">All Formats</option>
             @foreach ($formats as $fmt)
                 <option value="{{ $fmt }}" @selected(request('format') === $fmt)>{{ $fmt }}</option>
             @endforeach
         </select>
 
-        <select name="year" class="glass-input lg:col-span-1 text-sm">
+        <select name="year" class="glass-input lg:col-span-1 text-sm min-w-[82px]">
             <option value="">Year</option>
             @foreach ($years as $yr)
                 <option value="{{ $yr }}" @selected((string) request('year') === (string) $yr)>{{ $yr }}</option>
             @endforeach
         </select>
 
-        <div class="flex gap-2 lg:col-span-3">
-            <select name="sort" class="glass-input text-sm flex-1 min-w-[115px]">
+        <div class="flex gap-2 lg:col-span-2">
+            <select name="sort" class="glass-input text-sm flex-1 min-w-[100px]">
                 <option value="popular" @selected($sort === 'popular')>Popular</option>
                 <option value="rating" @selected($sort === 'rating')>Top Rated</option>
                 <option value="latest" @selected($sort === 'latest')>Recently Added</option>
                 <option value="year_desc" @selected($sort === 'year_desc')>Newest Year</option>
                 <option value="title_asc" @selected($sort === 'title_asc')>A - Z</option>
             </select>
-            <button type="submit" class="glass-btn-primary !px-4 text-xs shrink-0">Filter</button>
+            <button type="submit" class="glass-btn-primary !px-3.5 text-xs shrink-0">Filter</button>
         </div>
     </form>
 

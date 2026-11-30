@@ -139,4 +139,12 @@ class CoreFeaturesTest extends TestCase
             ->assertJsonPath('ok', true)
             ->assertJsonPath('title', 'Dandadan');
     }
+
+    public function test_catalog_suggest_returns_matching_titles_with_posters(): void
+    {
+        $this->getJson(route('catalog.suggest', ['q' => 'vin']))
+            ->assertOk()
+            ->assertJsonCount(2, 'results')
+            ->assertJsonFragment(['title' => 'Vinland Saga']);
+    }
 }

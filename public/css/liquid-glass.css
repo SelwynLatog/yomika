@@ -132,10 +132,13 @@ button {
     animation-timing-function: ease-out;
 }
 
-/* ---------- Full-bleed Wallpaper Stage (neutral dark base prevents color flash) ---------- */
-html.has-wallpaper,
-html.has-wallpaper body {
+/* ---------- Full-bleed Wallpaper Stage (neutral dark base on html only prevents color flash) ---------- */
+html.has-wallpaper {
     background-color: #12141a;
+}
+
+body {
+    background: transparent !important;
 }
 
 .wallpaper-stage {

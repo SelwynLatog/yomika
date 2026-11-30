@@ -183,12 +183,53 @@
 
                 {{-- Search + Notifications + User Pill --}}
                 <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-                    <form action="{{ route('catalog.index') }}" method="GET" class="relative w-full max-w-[260px] hidden sm:block">
-                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search titles, studios..."
+                    <form action="{{ route('catalog.index') }}" method="GET"
+                          x-data="searchSuggest({ url: '{{ route('catalog.suggest') }}', initial: @js(request('q', '')) })"
+                          @click.outside="open = false"
+                          @submit="if (activeIndex >= 0 && items[activeIndex]) { $event.preventDefault(); window.location.href = items[activeIndex].url; }"
+                          class="relative w-full max-w-[280px] hidden sm:block">
+                        <input type="search" name="q" x-model="query"
+                               @input.debounce.180ms="fetchResults()"
+                               @focus="if (items.length) open = true"
+                               @keydown.arrow-down.prevent="move(1)"
+                               @keydown.arrow-up.prevent="move(-1)"
+                               @keydown.escape="open = false"
+                               autocomplete="off"
+                               placeholder="Search titles, studios..."
                                class="glass-input !py-1.5 !pl-9 !pr-3 !rounded-full text-sm">
                         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-70 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                         </svg>
+
+                        {{-- Live Poster Suggestions Dropdown --}}
+                        <div x-show="open && (loading || items.length > 0 || (searched && query.trim().length > 0))" x-cloak x-transition
+                             class="glass-strong absolute right-0 sm:left-0 mt-2 w-80 sm:w-96 p-2 z-50 rounded-2xl overflow-hidden">
+                            <div x-show="loading" class="px-3 py-3 text-xs opacity-75">Searching catalog...</div>
+
+                            <div x-show="!loading && items.length === 0 && searched" class="px-3 py-3 text-xs opacity-75">
+                                No matching titles found.
+                            </div>
+
+                            <div x-show="items.length > 0" class="max-h-80 overflow-y-auto space-y-1">
+                                <template x-for="(item, idx) in items" :key="item.id">
+                                    <a :href="item.url"
+                                       @mouseenter="activeIndex = idx"
+                                       :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
+                                       class="flex items-center gap-3 p-2 rounded-xl transition">
+                                        <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="font-semibold text-sm truncate" x-text="item.title"></div>
+                                            <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
+                                        </div>
+                                    </a>
+                                </template>
+                            </div>
+
+                            <button type="submit" x-show="query.trim().length > 0"
+                                    class="w-full text-left px-3 py-2 mt-1 border-t border-white/15 text-xs font-semibold opacity-85 hover:opacity-100 hover:bg-white/10 rounded-xl transition">
+                                See all catalog results for &ldquo;<span x-text="query.trim()"></span>&rdquo; &rarr;
+                            </button>
+                        </div>
                     </form>
 
                     @auth
@@ -565,6 +606,46 @@
                     this.reportModal.id = detail.id;
                     this.reportModal.label = detail.label || 'Item';
                     this.reportModal.open = true;
+                }
+            };
+        }
+
+        function searchSuggest(cfg) {
+            return {
+                url: cfg.url,
+                query: cfg.initial || '',
+                items: [],
+                open: false,
+                loading: false,
+                searched: false,
+                activeIndex: -1,
+                async fetchResults() {
+                    const q = this.query.trim();
+                    if (q.length < 1) {
+                        this.items = [];
+                        this.open = false;
+                        this.searched = false;
+                        return;
+                    }
+                    this.loading = true;
+                    this.open = true;
+                    try {
+                        const res = await fetch(this.url + '?q=' + encodeURIComponent(q), {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const data = await res.json();
+                        this.items = Array.isArray(data.results) ? data.results : [];
+                        this.searched = true;
+                        this.activeIndex = -1;
+                    } catch (e) {
+                        this.items = [];
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                move(step) {
+                    if (!this.open || this.items.length === 0) return;
+                    this.activeIndex = (this.activeIndex + step + this.items.length) % this.items.length;
                 }
             };
         }
