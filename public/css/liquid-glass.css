@@ -59,14 +59,19 @@ html[data-text-mode="dark"] {
     display: none !important;
 }
 
-html,
+html {
+    min-height: 100%;
+    margin: 0;
+    font-size: 18px;
+}
+
 body {
     min-height: 100%;
     margin: 0;
     color: var(--text);
     font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 1.05rem;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     text-shadow: var(--text-shadow);
 }
@@ -80,6 +85,10 @@ h1,
     line-height: 1.08;
 }
 
+h1 {
+    font-size: clamp(2.35rem, 3.6vw, 3.5rem);
+}
+
 h2,
 h3,
 h4,
@@ -87,13 +96,22 @@ h4,
     font-family: var(--font-subheader);
     font-weight: 600;
     letter-spacing: -0.01em;
-    line-height: 1.2;
+    line-height: 1.24;
+}
+
+h2 {
+    font-size: clamp(1.38rem, 2vw, 1.85rem);
+}
+
+h3 {
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
 }
 
 p,
 .font-editorial {
     font-family: var(--font-body);
-    line-height: 1.65;
+    font-size: 1.05rem;
+    line-height: 1.66;
 }
 
 input,

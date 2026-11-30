@@ -43,11 +43,10 @@
 
     <div class="w-full max-w-md">
         <div class="text-center mb-6">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-3 text-2xl font-extrabold tracking-tight">
-                <span class="w-10 h-10 rounded-full bg-white/25 border border-white/45 flex items-center justify-center shadow">Y</span>
-                <span>{{ $appSiteName ?? 'YOMIKA' }}</span>
+            <a href="{{ route('home') }}" class="inline-block font-display text-3xl sm:text-4xl font-bold tracking-wide">
+                {{ $appSiteName ?? 'YOMIKA' }}
             </a>
-            <p class="text-xs opacity-80 mt-1.5">Every story, part of your collection.</p>
+            <p class="text-sm opacity-85 mt-1">Every story, part of your collection.</p>
         </div>
 
         <div class="glass-strong p-6 sm:p-8">

@@ -162,13 +162,12 @@
 
             {{-- Top Glass Bar --}}
             <header class="px-4 sm:px-7 py-4 border-b border-white/15 flex flex-wrap items-center justify-between gap-3 relative z-40">
-                <div class="flex items-center gap-4 min-w-0">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-xl font-display font-bold tracking-tight hover:opacity-90">
-                        <span class="w-8 h-8 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-sm shadow-inner">Y</span>
-                        <span>{{ $appSiteName ?? 'YOMIKA' }}</span>
+                <div class="flex items-center gap-5 min-w-0">
+                    <a href="{{ route('home') }}" class="font-display text-2xl sm:text-3xl font-bold tracking-wide hover:opacity-90">
+                        {{ $appSiteName ?? 'YOMIKA' }}
                     </a>
 
-                    <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+                    <nav class="hidden md:flex items-center gap-1 text-base font-medium">
                         <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('home') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Discover</a>
                         <a href="{{ route('catalog.index') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('catalog.*') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Catalog</a>
                         <a href="{{ route('reviews.public') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('reviews.public') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Reviews</a>
@@ -234,10 +233,10 @@
                         {{-- User Pill Menu --}}
                         <div class="relative" x-data="{ open: false }">
                             <button type="button" @click="open = !open"
-                                    class="glass-btn !py-1.5 !pl-1.5 !pr-3 flex items-center gap-2">
-                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover border border-white/40">
+                                    class="glass-btn !py-1.5 !pl-2.5 !pr-3.5 flex items-center gap-2.5">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover border border-white/45 shrink-0">
                                 <span class="text-sm font-semibold hidden sm:inline">{{ auth()->user()->name }}</span>
-                                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 opacity-85" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             </button>

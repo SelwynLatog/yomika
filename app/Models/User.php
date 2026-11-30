@@ -125,22 +125,15 @@ class User extends Authenticatable
                 return asset('storage/' . ltrim($this->avatar_path, '/'));
             }
 
-            $initials = collect(preg_split('/\s+/', trim($this->name ?: $this->username)))
-                ->filter()
-                ->take(2)
-                ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
-                ->implode('');
-
-            $initials = $initials ?: 'Y';
-            $hue = abs(crc32($this->username ?: $this->name ?: 'yomika')) % 360;
-            $hue2 = ($hue + 48) % 360;
-
-            $svg = sprintf(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%%" stop-color="hsl(%d,72%%,55%%)"/><stop offset="100%%" stop-color="hsl(%d,74%%,42%%)"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><text x="50%%" y="54%%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="48" font-weight="700">%s</text></svg>',
-                $hue,
-                $hue2,
-                htmlspecialchars($initials, ENT_XML1 | ENT_QUOTES, 'UTF-8')
-            );
+            // Classic neutral silhouette default avatar
+            $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+                . '<defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>'
+                . '<g clip-path="url(#c)">'
+                . '<rect width="128" height="128" fill="#8b95a5"/>'
+                . '<circle cx="64" cy="46" r="22" fill="#e5e9f0"/>'
+                . '<path d="M20 124c0-25 20-42 44-42s44 17 44 42" fill="#e5e9f0"/>'
+                . '</g>'
+                . '</svg>';
 
             return 'data:image/svg+xml;base64,' . base64_encode($svg);
         });
