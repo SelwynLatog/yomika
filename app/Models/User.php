@@ -103,10 +103,14 @@ class User extends Authenticatable
 
     public function isPrimaryAdmin(): bool
     {
-        $firstAdminId = static::query()
-            ->where('role', UserRole::Admin->value)
-            ->orderBy('id')
-            ->value('id');
+        static $firstAdminId = false;
+
+        if ($firstAdminId === false) {
+            $firstAdminId = static::query()
+                ->where('role', UserRole::Admin->value)
+                ->orderBy('id')
+                ->value('id');
+        }
 
         return $firstAdminId !== null && (int) $this->id === (int) $firstAdminId;
     }
@@ -121,21 +125,37 @@ class User extends Authenticatable
     protected function avatarUrl(): Attribute
     {
         return Attribute::get(function (): string {
-            if ($this->avatar_path && Storage::disk('public')->exists($this->avatar_path)) {
-                return asset('storage/' . ltrim($this->avatar_path, '/'));
+            static $defaultSvg = null;
+            static $existsMemo = [];
+
+            if ($this->avatar_path) {
+                $rel = ltrim($this->avatar_path, '/');
+                if (! array_key_exists($rel, $existsMemo)) {
+                    $existsMemo[$rel] = app()->runningUnitTests()
+                        ? Storage::disk('public')->exists($rel)
+                        : is_file(storage_path('app/public/' . $rel));
+                }
+
+                if ($existsMemo[$rel]) {
+                    return asset('storage/' . $rel);
+                }
             }
 
-            // Classic neutral silhouette default avatar
-            $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
-                . '<defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>'
-                . '<g clip-path="url(#c)">'
-                . '<rect width="128" height="128" fill="#8b95a5"/>'
-                . '<circle cx="64" cy="46" r="22" fill="#e5e9f0"/>'
-                . '<path d="M20 124c0-25 20-42 44-42s44 17 44 42" fill="#e5e9f0"/>'
-                . '</g>'
-                . '</svg>';
+            if ($defaultSvg === null) {
+                // Classic neutral silhouette default avatar
+                $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+                    . '<defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>'
+                    . '<g clip-path="url(#c)">'
+                    . '<rect width="128" height="128" fill="#8b95a5"/>'
+                    . '<circle cx="64" cy="46" r="22" fill="#e5e9f0"/>'
+                    . '<path d="M20 124c0-25 20-42 44-42s44 17 44 42" fill="#e5e9f0"/>'
+                    . '</g>'
+                    . '</svg>';
 
-            return 'data:image/svg+xml;base64,' . base64_encode($svg);
+                $defaultSvg = 'data:image/svg+xml;base64,' . base64_encode($svg);
+            }
+
+            return $defaultSvg;
         });
     }
 }

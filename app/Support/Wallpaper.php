@@ -9,6 +9,8 @@ class Wallpaper
 {
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
 
+    protected static ?array $memo = null;
+
     /**
      * List all available wallpaper files in public/images/bg sorted alphabetically.
      *
@@ -16,6 +18,10 @@ class Wallpaper
      */
     public static function all(): array
     {
+        if (static::$memo !== null && ! app()->runningUnitTests()) {
+            return static::$memo;
+        }
+
         $directory = public_path('images/bg');
 
         if (! File::isDirectory($directory)) {
@@ -37,6 +43,10 @@ class Wallpaper
                 ];
             })
             ->all();
+
+        if (! app()->runningUnitTests()) {
+            static::$memo = $files;
+        }
 
         return $files;
     }

@@ -19,7 +19,6 @@ use App\Policies\TitlePolicy;
 use App\Support\Wallpaper;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Title::class, TitlePolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
 
-        View::composer(['layouts.*', 'errors.*', 'settings.*'], function ($view): void {
+        View::composer(['layouts.app', 'layouts.guest', 'errors.*'], function ($view): void {
             $siteName = 'YOMIKA';
             $announcement = null;
             $registrationOpen = true;
@@ -47,11 +46,12 @@ class AppServiceProvider extends ServiceProvider
             $wallpapers = [];
 
             try {
-                $siteName = Setting::getValue('site_name', 'YOMIKA') ?: 'YOMIKA';
-                $announcement = Setting::getValue('announcement_banner');
-                $registrationOpen = (bool) ((int) Setting::getValue('registration_open', '1'));
-                $wallpaperUrl = Wallpaper::currentUrl();
+                $settings = Setting::allKeyed();
+                $siteName = ($settings['site_name'] ?? 'YOMIKA') ?: 'YOMIKA';
+                $announcement = $settings['announcement_banner'] ?? null;
+                $registrationOpen = (bool) ((int) ($settings['registration_open'] ?? '1'));
                 $wallpapers = Wallpaper::all();
+                $wallpaperUrl = Wallpaper::currentUrl();
             } catch (\Throwable) {
                 // Allow rendering error views even if database is unavailable.
             }
@@ -62,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
 
             try {
                 $user = Auth::user();
-                if ($user && Schema::hasTable('library_entries')) {
+                if ($user) {
                     $continueEntry = LibraryEntry::query()
                         ->forUser($user)
                         ->whereIn('status', [LibraryStatus::Watching->value, LibraryStatus::Reading->value])
@@ -70,10 +70,12 @@ class AppServiceProvider extends ServiceProvider
                         ->orderByDesc('last_progress_at')
                         ->orderByDesc('updated_at')
                         ->first();
-                }
-                if ($user && Schema::hasTable('notifications')) {
-                    $unreadCount = $user->unreadNotifications()->count();
-                    $unreadNotifications = $user->unreadNotifications()->latest()->limit(6)->get();
+
+                    $unreadNotifications = $user->unreadNotifications()->latest()->limit(10)->get();
+                    $unreadCount = $unreadNotifications->count() >= 10
+                        ? $user->unreadNotifications()->count()
+                        : $unreadNotifications->count();
+                    $unreadNotifications = $unreadNotifications->take(6);
                 }
             } catch (\Throwable) {
                 // Safe fallback for error views.

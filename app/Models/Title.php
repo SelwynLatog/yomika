@@ -164,8 +164,19 @@ class Title extends Model
     protected function coverUrl(): Attribute
     {
         return Attribute::get(function (): string {
-            if ($this->cover_path && Storage::disk('public')->exists($this->cover_path)) {
-                return asset('storage/' . ltrim($this->cover_path, '/'));
+            static $existsMemo = [];
+
+            if ($this->cover_path) {
+                $rel = ltrim($this->cover_path, '/');
+                if (! array_key_exists($rel, $existsMemo)) {
+                    $existsMemo[$rel] = app()->runningUnitTests()
+                        ? Storage::disk('public')->exists($rel)
+                        : is_file(storage_path('app/public/' . $rel));
+                }
+
+                if ($existsMemo[$rel]) {
+                    return asset('storage/' . $rel);
+                }
             }
 
             return $this->generatePlaceholderCover();

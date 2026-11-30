@@ -5,6 +5,9 @@
 ])
 
 @php
+    if ($entry && ! $entry->relationLoaded('title')) {
+        $entry->setRelation('title', $title);
+    }
     $metric = $entry ? $entry->activeMetric() : null;
     $progressVal = $entry && $metric ? $entry->currentProgressValue($metric) : 0;
     $progressTotal = $entry && $metric ? $entry->totalProgressTarget($metric) : null;
@@ -14,7 +17,7 @@
 <div class="group flex flex-col">
     <div class="poster-card">
         <a href="{{ route('catalog.show', $title->slug) }}" class="block w-full h-full">
-            <img src="{{ $title->cover_url }}" alt="{{ $title->title }}" loading="lazy">
+            <img src="{{ $title->cover_url }}" alt="{{ $title->title }}" loading="lazy" decoding="async">
         </a>
 
         {{-- Top Badges (no backdrop-filter for grid smoothness) --}}

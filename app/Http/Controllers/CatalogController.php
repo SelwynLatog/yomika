@@ -16,6 +16,7 @@ use App\Models\Title;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
@@ -68,7 +69,6 @@ class CatalogController extends Controller
         $perPage = max(12, min(60, (int) Setting::getValue('items_per_page', '24')));
 
         $query = Title::query()
-            ->with(['genres', 'creators'])
             ->withCount('libraryEntries')
             ->withAvg('libraryEntries', 'rating');
 
@@ -115,12 +115,20 @@ class CatalogController extends Controller
 
         $titles = $query->paginate($perPage)->withQueryString();
 
-        $genres = Genre::query()->orderBy('name')->get();
-        $years = Title::query()->whereNotNull('release_year')->distinct()->orderByDesc('release_year')->pluck('release_year');
-        $formats = Title::query()->whereNotNull('format')->distinct()->orderBy('format')->pluck('format');
+        $filterMeta = Cache::remember('catalog_filter_meta_v1', 300, function () {
+            return [
+                'genres' => Genre::query()->orderBy('name')->get(['id', 'name', 'slug']),
+                'years' => Title::query()->whereNotNull('release_year')->distinct()->orderByDesc('release_year')->pluck('release_year'),
+                'formats' => Title::query()->whereNotNull('format')->distinct()->orderBy('format')->pluck('format'),
+            ];
+        });
+
+        $genres = $filterMeta['genres'];
+        $years = $filterMeta['years'];
+        $formats = $filterMeta['formats'];
 
         $userLibraryMap = Auth::check()
-            ? LibraryEntry::query()->forUser(Auth::user())->get()->keyBy('title_id')
+            ? LibraryEntry::query()->forUser(Auth::user())->whereIn('title_id', $titles->pluck('id'))->get()->keyBy('title_id')
             : collect();
 
         return view('catalog.index', compact(
@@ -209,7 +217,6 @@ class CatalogController extends Controller
         $perPage = max(12, min(60, (int) Setting::getValue('items_per_page', '24')));
 
         $titles = $genre->titles()
-            ->with(['genres', 'creators'])
             ->withCount('libraryEntries')
             ->withAvg('libraryEntries', 'rating')
             ->orderByDesc('library_entries_count')
@@ -218,7 +225,7 @@ class CatalogController extends Controller
             ->withQueryString();
 
         $userLibraryMap = Auth::check()
-            ? LibraryEntry::query()->forUser(Auth::user())->get()->keyBy('title_id')
+            ? LibraryEntry::query()->forUser(Auth::user())->whereIn('title_id', $titles->pluck('id'))->get()->keyBy('title_id')
             : collect();
 
         return view('catalog.genre', compact('genre', 'titles', 'userLibraryMap'));
@@ -229,7 +236,6 @@ class CatalogController extends Controller
         $perPage = max(12, min(60, (int) Setting::getValue('items_per_page', '24')));
 
         $titles = $creator->titles()
-            ->with(['genres', 'creators'])
             ->withCount('libraryEntries')
             ->withAvg('libraryEntries', 'rating')
             ->orderByDesc('release_year')
@@ -238,7 +244,7 @@ class CatalogController extends Controller
             ->withQueryString();
 
         $userLibraryMap = Auth::check()
-            ? LibraryEntry::query()->forUser(Auth::user())->get()->keyBy('title_id')
+            ? LibraryEntry::query()->forUser(Auth::user())->whereIn('title_id', $titles->pluck('id'))->get()->keyBy('title_id')
             : collect();
 
         return view('catalog.creator', compact('creator', 'titles', 'userLibraryMap'));

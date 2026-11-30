@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 class Setting extends Model
 {
@@ -12,6 +11,8 @@ class Setting extends Model
         'key',
         'value',
     ];
+
+    protected static ?array $requestMemo = null;
 
     public static function getValue(string $key, mixed $default = null): mixed
     {
@@ -27,6 +28,7 @@ class Setting extends Model
             ['value' => is_bool($value) ? ($value ? '1' : '0') : ($value === null ? null : (string) $value)]
         );
 
+        static::$requestMemo = null;
         Cache::forget('yomika_settings_all');
 
         return $record;
@@ -34,14 +36,20 @@ class Setting extends Model
 
     public static function allKeyed(): array
     {
-        try {
-            if (! Schema::hasTable('settings')) {
-                return [];
-            }
+        if (static::$requestMemo !== null && ! app()->runningUnitTests()) {
+            return static::$requestMemo;
+        }
 
-            return Cache::rememberForever('yomika_settings_all', function () {
+        try {
+            $data = Cache::rememberForever('yomika_settings_all', function () {
                 return static::query()->pluck('value', 'key')->all();
             });
+
+            if (! app()->runningUnitTests()) {
+                static::$requestMemo = $data;
+            }
+
+            return $data;
         } catch (\Throwable) {
             return [];
         }
