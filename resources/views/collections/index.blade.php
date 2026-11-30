@@ -32,7 +32,7 @@
                     </div>
                     <div class="flex -space-x-2">
                         @foreach ($collection->titles->take(4) as $cTitle)
-                            <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-11 h-16 object-cover rounded-lg border border-white/35 shadow">
+                            <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-11 h-16 object-cover rounded-lg border border-white/35 shadow-sm">
                         @endforeach
                     </div>
                 </a>
@@ -58,7 +58,7 @@
                     </div>
                     <div class="flex -space-x-2">
                         @foreach ($collection->titles->take(4) as $cTitle)
-                            <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-11 h-16 object-cover rounded-lg border border-white/35 shadow">
+                            <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-11 h-16 object-cover rounded-lg border border-white/35 shadow-sm">
                         @endforeach
                     </div>
                 </a>

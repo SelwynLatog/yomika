@@ -22,7 +22,7 @@
                 <h2 class="text-base font-bold">Profile Details</h2>
 
                 <div class="flex items-center gap-4">
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-white/40 shadow">
+                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-white/40 shadow-sm">
                     <div>
                         <label class="block text-xs font-semibold opacity-80 mb-1">Avatar Image</label>
                         <input type="file" name="avatar" accept="image/*" class="text-xs">

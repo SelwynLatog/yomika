@@ -38,7 +38,7 @@
         </div>
 
         @if ($entry && $entry->is_favorite)
-            <span class="absolute top-10 right-2.5 text-rose-400 drop-shadow pointer-events-none text-sm" title="Favorite">♥</span>
+            <span class="absolute top-10 right-2.5 text-rose-400 drop-shadow-sm pointer-events-none text-sm" title="Favorite">♥</span>
         @endif
 
         {{-- Hover Strip (ONLY this small strip blurs) --}}

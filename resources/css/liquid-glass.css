@@ -16,7 +16,7 @@
     --glass-border: rgba(255, 255, 255, 0.24);
     --glass-highlight: rgba(255, 255, 255, 0.38);
     --glass-bottom-edge: rgba(255, 255, 255, 0.08);
-    --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.18);
+    --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.16);
 
     --radius-panel: 28px;
     --radius-card: 20px;
@@ -24,7 +24,9 @@
 
     --text: #ffffff;
     --text-dim: rgba(255, 255, 255, 0.86);
-    --text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82), 0 1px 3px rgba(0, 0, 0, 0.68);
+    /* One tight shadow: text-shadow is inherited by every glyph on the page, so a
+       soft 10px blur on each run was costly to rasterise while scrolling. */
+    --text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
 
     --accent: #22e564;
     --accent-hover: #38f276;
@@ -121,16 +123,7 @@ button {
     font-family: var(--font-body);
 }
 
-/* Smooth cross-document MPA page transitions (Edge/Chrome) */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 150ms;
-    animation-timing-function: ease-out;
-}
+/* Cross-document page transitions live in app.css (@view-transition cannot sit inside a cascade layer). */
 
 /* ---------- Full-bleed Wallpaper Stage (neutral dark base on html only prevents color flash) ---------- */
 html.has-wallpaper {
@@ -150,6 +143,11 @@ body {
     background: #12141a;
 }
 
+/* With a wallpaper, html already paints the base colour: skip a whole extra full-screen layer. */
+html.has-wallpaper .wallpaper-stage {
+    display: none;
+}
+
 html:not(.has-wallpaper) .wallpaper-stage {
     background:
         radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.85) 0%, transparent 45%),
@@ -167,8 +165,8 @@ html:not(.has-wallpaper) .wallpaper-stage {
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    filter: blur(3px);
-    transform: scale(1.02);
+    /* No CSS filter: a live blur() on a full-viewport layer is re-run whenever the
+       tab is restored. The wallpaper file (public/images/bg) is already pre-blurred. */
     transition: opacity 600ms ease;
     pointer-events: none;
 }
@@ -205,6 +203,15 @@ html:not(.has-wallpaper) .wallpaper-stage {
     border-radius: var(--radius-panel);
 }
 
+/* The main page window is viewport-sized and scrolls, so a live backdrop-filter on it
+   is re-blurred every frame (very costly on integrated GPUs). The wallpaper is already
+   pre-blurred, so the frost is not visible there anyway. Small floating glass (nav rail,
+   pills, dropdowns, modals) keeps its real backdrop blur. */
+.glass-window {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
 .glass-card {
     position: relative;
     border-radius: var(--radius-card);
@@ -219,7 +226,7 @@ html:not(.has-wallpaper) .wallpaper-stage {
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.32),
         inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 12px 32px rgba(0, 0, 0, 0.2);
+        0 8px 22px rgba(0, 0, 0, 0.2);
 }
 
 /* Strong glass for dropdowns, modals, and toasts so underlying content never bleeds through */
@@ -287,13 +294,10 @@ html[data-text-mode="dark"] .continue-pill {
     position: relative;
 }
 
-/* Optional Chromium SVG Refraction Lens — ONLY on floating nav & Continue pill */
-@supports (backdrop-filter: url(#lens)) {
-    .glass-lens {
-        -webkit-backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
-        backdrop-filter: url(#lens) blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    }
-}
+/* The old Chromium SVG "refraction lens" (backdrop-filter: url(#lens), feTurbulence +
+   feDisplacementMap) was removed: it re-ran an SVG filter over the Continue pill every
+   scroll frame and is among the most expensive things a page can ask the GPU/CPU to do.
+   .glass-lens is kept as a harmless no-op class so existing markup still works. */
 
 /* ---------- Controls: Inputs, Buttons, Tabs, Toggles ---------- */
 .glass-input {
@@ -543,8 +547,8 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     padding: 0.75rem;
     background: rgba(10, 14, 24, 0.64);
     border-top: 1px solid rgba(255, 255, 255, 0.24);
-    -webkit-backdrop-filter: blur(14px) saturate(155%);
-    backdrop-filter: blur(14px) saturate(155%);
+    /* backdrop-filter is applied only while the strip is shown (see :hover below);
+       otherwise every poster in a grid carried a live blur while invisible. */
     transform: translateY(102%);
     opacity: 0;
     transition: transform 200ms ease, opacity 200ms ease;
@@ -556,6 +560,8 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 .poster-card:focus-within .poster-hover-strip {
     transform: translateY(0);
     opacity: 1;
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    backdrop-filter: blur(14px) saturate(155%);
 }
 
 /* ---------- Navigation Pill Rail ---------- */

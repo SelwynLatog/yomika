@@ -1,9 +1,43 @@
 @import 'tailwindcss';
 
+/* Yomika "liquid glass" design system. Imported into the components layer so that
+   Tailwind utilities (px-3, text-sm, ...) still override it, as they did before. */
+@import './liquid-glass.css' layer(components);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --radius-panel: 28px;
+    --radius-card: 20px;
+}
+
+/* Tailwind v3 -> v4 compatibility: the views were written against v3 defaults. */
+@layer base {
+    /* v3 default border colour was gray-200; v4 uses currentColor. */
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    /* v3 buttons showed a pointer cursor; v4 preflight does not. */
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Smooth cross-document MPA page transitions (Edge/Chrome).
+   Must stay outside any @layer. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+    animation-timing-function: ease-out;
 }

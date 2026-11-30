@@ -182,7 +182,7 @@
                                  isFavorite: {{ $entry->is_favorite ? 'true' : 'false' }}
                              })">
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0">
-                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow">
+                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
 
                             <div class="min-w-0 flex-1">

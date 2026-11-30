@@ -36,22 +36,10 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    borderRadius: {
-                        panel: '28px',
-                        card: '20px',
-                    }
-                }
-            }
-        };
-    </script>
-    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {{-- Non-blocking: fonts use display=swap, so don't hold first paint for the Google CSS. --}}
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"></noscript>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
 <body
@@ -61,20 +49,10 @@
     @open-report.window="openReport($event.detail)"
     class="min-h-screen relative overflow-x-hidden pb-28 lg:pb-24"
 >
-    {{-- Inline SVG filter for optional Chromium .glass-lens refraction --}}
-    <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
-        <defs>
-            <filter id="lens" x="-10%" y="-10%" width="120%" height="120%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="noise"/>
-                <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
-            </filter>
-        </defs>
-    </svg>
-
-    {{-- Full-bleed Wallpaper Stage (dual layer for crossfade, max 8% neutral scrim) --}}
+    {{-- Full-bleed Wallpaper Stage (dual layer for crossfade, max 8% neutral scrim). Layer B stays display:none until a crossfade runs. --}}
     <div class="wallpaper-stage" aria-hidden="true"></div>
     <div id="wp-layer-a" class="wallpaper-layer" style="opacity: 1;" aria-hidden="true"></div>
-    <div id="wp-layer-b" class="wallpaper-layer" style="opacity: 0;" aria-hidden="true"></div>
+    <div id="wp-layer-b" class="wallpaper-layer" style="opacity: 0; display: none;" aria-hidden="true"></div>
     <div class="wallpaper-scrim" aria-hidden="true"></div>
 
     {{-- Flash Toasts --}}
@@ -152,7 +130,7 @@
         </aside>
 
         {{-- Main Floating Glass Window --}}
-        <div class="flex-1 min-w-0 glass overflow-visible">
+        <div class="flex-1 min-w-0 glass glass-window overflow-visible">
             {{-- Optional Admin Announcement Banner --}}
             @if (! empty($appAnnouncement))
                 <div class="px-5 py-2.5 border-b border-white/20 bg-white/10 rounded-t-[28px] flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -215,7 +193,7 @@
                                        @mouseenter="activeIndex = idx"
                                        :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
                                        class="flex items-center gap-3 p-2 rounded-xl transition">
-                                        <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow">
+                                        <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
                                         <div class="min-w-0 flex-1">
                                             <div class="font-semibold text-sm truncate" x-text="item.title"></div>
                                             <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
@@ -240,7 +218,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>
                                 </svg>
                                 @if (($appUnreadCount ?? 0) > 0)
-                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#22e564] text-[#05230f] text-[10px] font-bold flex items-center justify-center shadow">
+                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#22e564] text-[#05230f] text-[10px] font-bold flex items-center justify-center shadow-sm">
                                         {{ $appUnreadCount > 9 ? '9+' : $appUnreadCount }}
                                     </span>
                                 @endif
@@ -384,7 +362,7 @@
                  class="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-lg px-2">
                 <div class="glass-pill continue-pill glass-lens px-3 py-2 flex items-center gap-3">
                     <a href="{{ route('catalog.show', $cTitle->slug) }}" class="shrink-0">
-                        <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow">
+                        <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow-sm">
                     </a>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-2">
@@ -539,11 +517,14 @@
                 const layerB = document.getElementById('wp-layer-b');
                 if (layerA && layerB) {
                     layerB.style.backgroundImage = wpValue;
+                    layerB.style.display = 'block';
+                    void layerB.offsetWidth; // commit display before fading in
                     layerB.style.opacity = '1';
                     setTimeout(() => {
                         document.documentElement.style.setProperty('--wallpaper', wpValue);
                         layerA.style.backgroundImage = wpValue;
                         layerB.style.opacity = '0';
+                        setTimeout(() => { layerB.style.display = 'none'; }, 650);
                     }, 550);
                 } else {
                     document.documentElement.style.setProperty('--wallpaper', wpValue);

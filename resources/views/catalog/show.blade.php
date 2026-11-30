@@ -171,7 +171,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($relatedTitles as $rel)
                         <a href="{{ route('catalog.show', $rel->title->slug) }}" class="glass-card p-3.5 flex items-center gap-3.5 hover:bg-white/20 transition">
-                            <img src="{{ $rel->title->cover_url }}" alt="{{ $rel->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow shrink-0">
+                            <img src="{{ $rel->title->cover_url }}" alt="{{ $rel->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow-sm shrink-0">
                             <div class="min-w-0">
                                 <span class="glass-badge mb-1.5">{{ $rel->label }}</span>
                                 <div class="font-bold text-sm line-clamp-2">{{ $rel->title->title }}</div>
@@ -373,7 +373,7 @@
 
                     <h3 class="text-base font-bold mt-2">{{ $review->heading }}</h3>
                     <div class="mt-2 relative">
-                        <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-sm select-none'">{{ $review->body }}</p>
+                        <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $review->body }}</p>
                         @if ($review->contains_spoilers)
                             <button type="button" x-show="!reveal" @click="reveal = true" class="mt-2 glass-btn text-xs">
                                 Reveal Spoiler Review

@@ -89,7 +89,7 @@
                             @endphp
                             <div class="glass-card p-3 flex items-center gap-3.5">
                                 <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0">
-                                    <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow">
+                                    <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                                 </a>
                                 <div class="min-w-0 flex-1">
                                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="font-bold text-sm truncate block hover:underline">
@@ -183,7 +183,7 @@
                         </div>
                         <div class="flex -space-x-2 shrink-0">
                             @foreach ($collection->titles->take(3) as $cTitle)
-                                <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-8 h-12 object-cover rounded-lg border border-white/40 shadow">
+                                <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-8 h-12 object-cover rounded-lg border border-white/40 shadow-sm">
                             @endforeach
                         </div>
                     </a>

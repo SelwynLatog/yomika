@@ -78,7 +78,7 @@
                     <div class="flex items-start gap-4 mt-3">
                         @if ($entry->title)
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0 hidden sm:block">
-                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow">
+                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
                         @endif
                         <div class="min-w-0 flex-1">
@@ -87,7 +87,7 @@
                                 <a href="{{ route('catalog.show', $entry->title->slug) }}" class="text-xs underline opacity-80">{{ $entry->title->title }}</a>
                             @endif
                             <div class="mt-2">
-                                <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-sm select-none'">{{ $entry->body }}</p>
+                                <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $entry->body }}</p>
                                 @if ($entry->contains_spoilers)
                                     <button type="button" x-show="!reveal" @click="reveal = true" class="mt-2 glass-btn text-xs">Reveal Spoilers</button>
                                 @endif

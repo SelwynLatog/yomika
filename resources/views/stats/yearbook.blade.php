@@ -37,7 +37,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                     @foreach ($recap['top_posters'] as $index => $entry)
                         <div class="relative">
-                            <span class="absolute -top-2 -left-2 z-20 w-7 h-7 rounded-full bg-[#22e564] text-[#05230f] font-black text-xs flex items-center justify-center shadow">
+                            <span class="absolute -top-2 -left-2 z-20 w-7 h-7 rounded-full bg-[#22e564] text-[#05230f] font-black text-xs flex items-center justify-center shadow-sm">
                                 #{{ $index + 1 }}
                             </span>
                             <x-poster-card :title="$entry->title" :entry="$entry" :showQuickAdd="false" />

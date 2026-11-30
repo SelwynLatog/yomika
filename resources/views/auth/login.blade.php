@@ -22,7 +22,7 @@
 
         <div class="flex items-center justify-between text-xs pt-1">
             <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="remember" value="1" class="rounded border-white/40 bg-white/10">
+                <input type="checkbox" name="remember" value="1" class="rounded-sm border-white/40 bg-white/10">
                 <span>Remember me</span>
             </label>
             @if ($appRegistrationOpen ?? true)
