@@ -304,7 +304,7 @@ html[data-text-mode="dark"] .continue-pill {
     width: 100%;
     padding: 0.58rem 0.95rem;
     border-radius: 14px;
-    background: rgba(8, 12, 22, 0.22);
+    background-color: rgba(8, 12, 22, 0.22);
     border: 1px solid rgba(255, 255, 255, 0.24);
     color: var(--text);
     text-shadow: none;
@@ -318,7 +318,7 @@ html[data-text-mode="dark"] .continue-pill {
 }
 
 .glass-input:focus {
-    background: rgba(8, 12, 22, 0.34);
+    background-color: rgba(8, 12, 22, 0.34);
     border-color: rgba(255, 255, 255, 0.62);
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
 }
@@ -326,6 +326,26 @@ html[data-text-mode="dark"] .continue-pill {
 select.glass-input option {
     background: #141926;
     color: #ffffff;
+}
+
+/* Selects: one consistent glass chevron instead of the browser's, and ellipsis rather
+   than a hard clip when the label is wider than the field. */
+select.glass-input {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.2rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='.85' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 0.9rem;
+}
+
+html[data-text-mode="dark"] select.glass-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-opacity='.8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 
 /* Number fields: hide the light-grey native spin buttons (they clash with the glass look;
@@ -343,7 +363,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 html[data-text-mode="dark"] .glass-input {
-    background: rgba(255, 255, 255, 0.48);
+    background-color: rgba(255, 255, 255, 0.48);
     border-color: rgba(15, 23, 42, 0.24);
 }
 

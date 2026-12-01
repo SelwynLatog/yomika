@@ -41,33 +41,33 @@
         <x-tabs :tabs="$tabs" :active="$activeStatus" class="mb-5" />
 
         {{-- Filters --}}
-        <form action="{{ route('library.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form action="{{ route('library.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <input type="hidden" name="status" value="{{ $activeStatus }}">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Filter by title..." class="glass-input text-sm lg:col-span-2">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Filter by title..." aria-label="Filter by title" class="glass-input text-sm lg:col-span-3">
 
-            <select name="media_type" class="glass-input text-sm">
+            <select name="media_type" aria-label="Media type" class="glass-input text-sm lg:col-span-2">
                 <option value="">All Media</option>
                 @foreach (\App\Enums\MediaType::cases() as $mt)
                     <option value="{{ $mt->value }}" @selected(request('media_type') === $mt->value)>{{ $mt->label() }}</option>
                 @endforeach
             </select>
 
-            <select name="tag" class="glass-input text-sm">
+            <select name="tag" aria-label="Tag" class="glass-input text-sm lg:col-span-2">
                 <option value="">All Tags</option>
                 @foreach ($tags as $tag)
                     <option value="{{ $tag->id }}" @selected((string) request('tag') === (string) $tag->id)>#{{ $tag->name }}</option>
                 @endforeach
             </select>
 
-            <select name="rating" class="glass-input text-sm">
+            <select name="rating" aria-label="Rating" class="glass-input text-sm lg:col-span-2">
                 <option value="">Any Rating</option>
                 @for ($r = 10; $r >= 1; $r--)
                     <option value="{{ $r }}" @selected((string) request('rating') === (string) $r)>★ {{ $r }}</option>
                 @endfor
             </select>
 
-            <div class="flex items-center gap-2">
-                <select name="sort" class="glass-input text-sm flex-1">
+            <div class="flex items-center gap-2 lg:col-span-3">
+                <select name="sort" aria-label="Sort order" class="glass-input text-sm flex-1 min-w-0">
                     <option value="updated" @selected($sort === 'updated')>Recently Updated</option>
                     <option value="completed_desc" @selected($sort === 'completed_desc')>Completed Date</option>
                     <option value="rating_desc" @selected($sort === 'rating_desc')>Highest Rated</option>
