@@ -210,13 +210,13 @@
                             </div>
 
                             <div class="flex items-center gap-2 shrink-0 ml-auto">
-                                <button type="button" @click="toggleFav()" class="glass-btn !px-2.5 !py-1.5 text-sm" :class="isFavorite ? 'text-rose-400' : 'opacity-70'">♥</button>
-                                <button type="button" @click="step(-1)" :disabled="busy || value <= 0" class="glass-btn !px-2.5 !py-1.5 text-xs disabled:opacity-40">-1</button>
+                                <button type="button" @click="toggleFav()" class="glass-btn !h-8 !w-8 !p-0 text-sm" :class="isFavorite ? 'text-rose-400' : 'opacity-70'" :aria-pressed="isFavorite" aria-label="Toggle favorite">♥</button>
+                                <button type="button" @click="step(-1)" :disabled="busy || value <= 0" class="glass-btn !h-8 !min-w-8 !px-2.5 !py-0 text-xs disabled:opacity-40">-1</button>
                                 <input type="number" x-model.number="inputVal" @keydown.enter.prevent="setVal(inputVal)" @change="setVal(inputVal)"
-                                       min="0" :max="total ?? 99999"
-                                       class="glass-input !w-16 !py-1 !px-2 text-center text-xs font-bold">
+                                       min="0" :max="total ?? 99999" aria-label="Current progress"
+                                       class="glass-input !h-8 !w-14 !py-0 !px-2 text-center text-xs font-bold">
                                 <span class="text-xs opacity-75">/ <span x-text="total ?? '?'"></span></span>
-                                <button type="button" @click="step(1)" :disabled="busy || (total !== null && value >= total)" class="glass-btn-primary !px-3 !py-1.5 text-xs disabled:opacity-40">+1</button>
+                                <button type="button" @click="step(1)" :disabled="busy || (total !== null && value >= total)" class="glass-btn-primary !h-8 !px-3.5 !py-0 text-xs disabled:opacity-40">+1</button>
                             </div>
                         </div>
                     @endif
