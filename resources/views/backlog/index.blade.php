@@ -154,7 +154,7 @@
             <div @click.outside="surpriseOpen = false" x-transition class="glass-strong w-full max-w-md p-6 text-center">
                 <div class="flex items-center justify-between mb-3">
                     <span class="glass-badge badge-watching">&#10024; Surprise Pick</span>
-                    <button type="button" @click="surpriseOpen = false" class="opacity-70 hover:opacity-100 text-xl">&times;</button>
+                    <button type="button" @click="surpriseOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
                 </div>
 
                 <div x-show="surpriseLoading" class="py-10 text-sm opacity-80 animate-pulse">

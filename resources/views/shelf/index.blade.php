@@ -93,7 +93,7 @@
                                         <div @click.outside="editOpen = false" class="glass-strong w-full max-w-md p-6">
                                             <div class="flex items-center justify-between mb-4">
                                                 <h3 class="text-base font-bold">Edit Vol. {{ $vol->volume_number }}</h3>
-                                                <button type="button" @click="editOpen = false" class="text-xl opacity-75">&times;</button>
+                                                <button type="button" @click="editOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
                                             </div>
                                             <form action="{{ route('shelf.update', $vol) }}" method="POST" class="space-y-3 text-xs">
                                                 @csrf
@@ -166,7 +166,7 @@
             <div @click.outside="addOpen = false" class="glass-strong w-full max-w-lg p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-bold">Add Physical Volume</h3>
-                    <button type="button" @click="addOpen = false" class="text-xl opacity-75">&times;</button>
+                    <button type="button" @click="addOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
                 </div>
 
                 <form action="{{ route('shelf.store') }}" method="POST" class="space-y-3.5 text-sm">

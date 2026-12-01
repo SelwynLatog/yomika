@@ -64,7 +64,7 @@
                     <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ session('toast.type') === 'error' ? 'bg-rose-400' : (session('toast.type') === 'info' ? 'bg-cyan-300' : 'bg-[#22e564]') }}"></span>
                     <span>{{ session('toast.message') }}</span>
                 </div>
-                <button type="button" @click="open = false" class="opacity-70 hover:opacity-100 text-xs px-1">&times;</button>
+                <button type="button" @click="open = false" class="glass-icon-btn !w-6 !h-6 !text-sm" aria-label="Close">&times;</button>
             </div>
         @endif
 
@@ -75,7 +75,7 @@
                           :class="toast.type === 'error' ? 'bg-rose-400' : (toast.type === 'info' ? 'bg-cyan-300' : 'bg-[#22e564]')"></span>
                     <span x-text="toast.message"></span>
                 </div>
-                <button type="button" @click="dismissToast(toast.id)" class="opacity-70 hover:opacity-100 text-xs px-1">&times;</button>
+                <button type="button" @click="dismissToast(toast.id)" class="glass-icon-btn !w-6 !h-6 !text-sm" aria-label="Close">&times;</button>
             </div>
         </template>
     </div>
@@ -423,7 +423,7 @@
             <div @click.outside="quickAdd.open = false" class="glass-strong w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-bold truncate" x-text="'Add ' + quickAdd.titleName"></h3>
-                    <button type="button" @click="quickAdd.open = false" class="opacity-70 hover:opacity-100 text-xl">&times;</button>
+                    <button type="button" @click="quickAdd.open = false" class="glass-icon-btn" aria-label="Close">&times;</button>
                 </div>
                 <form action="{{ route('library.store') }}" method="POST" class="space-y-4">
                     @csrf
@@ -458,7 +458,7 @@
             <div @click.outside="reportModal.open = false" class="glass-strong w-full max-w-md p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-bold">Report Content</h3>
-                    <button type="button" @click="reportModal.open = false" class="opacity-70 hover:opacity-100 text-xl">&times;</button>
+                    <button type="button" @click="reportModal.open = false" class="glass-icon-btn" aria-label="Close">&times;</button>
                 </div>
                 <p class="text-xs opacity-80 mb-3" x-text="'Reporting: ' + reportModal.label"></p>
                 <form action="{{ route('reports.store') }}" method="POST" class="space-y-4">
