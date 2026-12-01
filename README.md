@@ -2,9 +2,11 @@
 
 > *"Every story, part of your collection."*
 
+> Replace goofy ahh  tagline
+
 **YOMIKA: A Personal Anime and Manga Library and Progress Tracking System**
 
-YOMIKA is a Laravel 13 web platform for cataloging anime and manga, organizing personal libraries, tracking episode/chapter/volume progress, curating public or private collections, journaling reviews and moments, managing a physical manga shelf, and exploring annual Yearbooks — all rendered in a **Liquid Glass on a Wallpaper** interface.
+YOMIKA is a Laravel 13 web platform for cataloging anime and manga, organizing personal libraries, tracking episode/chapter/volume progress, curating public or private collections, journaling reviews and moments, managing a physical manga shelf, and exploring annual Yearbooks.
 
 ---
 
@@ -102,7 +104,7 @@ php artisan yomika:seed-catalog --target=1000
 
 ## Demo-Filler Titles (10 Extra Entries)
 
-In addition to Selwatch's 168 personal MyAnimeList rows, the seeder creates 10 extra demo-filler titles so **Discover**, **Backlog**, and the floating **Continue** pill have active content out of the box:
+In addition to my personal MyAnimeList rows. The seeder creates 10 extra demo-filler titles so **Discover**, **Backlog**, and the floating **Continue** pill have active content out of the box. Valid taste or nah:
 
 ### Anime
 1. **Vinland Saga** (TV) — *Watching*, 10/24 episodes
