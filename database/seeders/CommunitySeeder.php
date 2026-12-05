@@ -28,9 +28,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 /**
- * A simulated community read from database/data/community.json: each member tracks, rates, reviews and
- * collects titles according to the tastes in that file, with a year of dated history behind it. Members
- * that already exist are skipped, and every member uses a fixed random seed, so reseeding is safe.
+ * A simulated community read from database/data/community.json: each member tracks, rates, reviews,
+ * collects titles and follows other members according to the tastes in that file, with a year of dated
+ * history behind it. Members that already exist are skipped, and every member uses a fixed random seed,
+ * so reseeding is safe.
  */
 class CommunitySeeder extends Seeder
 {
@@ -118,6 +119,8 @@ class CommunitySeeder extends Seeder
         if ($seeded->isNotEmpty()) {
             mt_srand(crc32('community-reports'));
             $this->seedReports($seeded);
+            mt_srand(crc32('community-follows'));
+            $this->seedFollows($seeded, collect($community['members'])->keyBy('username'));
         }
 
         foreach (array_chunk($this->activity, 500) as $rows) {
@@ -490,6 +493,34 @@ class CommunitySeeder extends Seeder
             ]);
             $this->log($reporter, 'report_submitted', "Reported a review of {$review->title?->title}.", $reportedAt, $review);
         }
+    }
+
+    /**
+     * Each new member follows a handful of others, mostly people who love the same genres.
+     *
+     * @param  Collection<int, User>  $members
+     * @param  Collection<string, array<string, mixed>>  $personas
+     */
+    private function seedFollows(Collection $members, Collection $personas): void
+    {
+        $community = User::query()->whereIn('username', $personas->keys())->where('is_suspended', false)->get();
+        $rows = [];
+
+        foreach ($members->where('is_suspended', false) as $member) {
+            $loves = $personas[$member->username]['loves'];
+            $followed = $community
+                ->where('id', '!=', $member->id)
+                ->sortByDesc(fn (User $other) => count(array_intersect($loves, $personas[$other->username]['loves'])) + $this->random() * 2)
+                ->take(mt_rand(3, 8));
+
+            foreach ($followed as $other) {
+                $since = $this->between(CarbonImmutable::parse(max($member->created_at, $other->created_at)), CarbonImmutable::now()->subHour());
+                $rows[] = ['follower_id' => $member->id, 'followed_id' => $other->id, 'created_at' => $since];
+                $this->log($member, 'user_followed', "Followed @{$other->username}.", $since, $other);
+            }
+        }
+
+        DB::table('follows')->insertOrIgnore($rows);
     }
 
     private function fill(string $template, LibraryEntry $entry): string

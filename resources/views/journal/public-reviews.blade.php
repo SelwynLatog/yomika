@@ -12,14 +12,32 @@
             <h1 class="text-2xl sm:text-3xl">Community Reviews</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Public anime &amp; manga reviews shared across YOMIKA.</p>
         </div>
-        <form action="{{ route('reviews.public') }}" method="GET" class="flex items-center gap-2">
-            <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search reviews or titles..." class="glass-input text-sm !py-1.5">
-            <button type="submit" class="glass-btn text-xs">Search</button>
-        </form>
+        <div class="flex flex-wrap items-center gap-2">
+            @auth
+                <nav class="glass-pill p-1 flex items-center gap-1" aria-label="Whose reviews">
+                    @foreach (['Everyone' => false, 'Following' => true] as $label => $onlyFollowing)
+                        <a href="{{ route('reviews.public', array_filter(['q' => request('q'), 'following' => $onlyFollowing ? 1 : null])) }}"
+                           @if (request()->boolean('following') === $onlyFollowing) aria-current="page" @endif
+                           class="px-3 py-1 rounded-full text-xs font-semibold transition {{ request()->boolean('following') === $onlyFollowing ? 'bg-white/25' : '' }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
+            @endauth
+            <form action="{{ route('reviews.public') }}" method="GET" class="flex items-center gap-2">
+                @if (request()->boolean('following'))
+                    <input type="hidden" name="following" value="1">
+                @endif
+                <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search reviews or titles..." class="glass-input text-sm !py-1.5">
+                <button type="submit" class="glass-btn text-xs">Search</button>
+            </form>
+        </div>
     </div>
 
     @if ($reviews->isEmpty())
-        <x-empty-state title="No public reviews match" description="Try another search or share the first public review." />
+        @if (request()->boolean('following'))
+            <x-empty-state title="Nothing from people you follow yet" description="Follow members from their profile, or switch to Everyone." />
+        @else
+            <x-empty-state title="No public reviews match" description="Try another search or share the first public review." />
+        @endif
     @else
         <div class="space-y-4">
             @foreach ($reviews as $review)

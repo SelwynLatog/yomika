@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BacklogController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\LibraryController;
@@ -103,6 +104,10 @@ Route::middleware('auth')->group(function () {
 
     // Reports
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+
+    // Following
+    Route::post('/u/{user:username}/follow', [FollowController::class, 'store'])->name('users.follow');
+    Route::delete('/u/{user:username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
 
     // Account, Profile & Settings
     Route::get('/profile', [AccountController::class, 'profile'])->name('profile.show');

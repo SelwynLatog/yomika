@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\CommunitySeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -58,11 +59,12 @@ class CommunitySeederTest extends TestCase
         $this->assertTrue(JournalEntry::query()->where('kind', JournalKind::Journal)->where('is_public', false)->exists());
         $this->assertGreaterThan(5, Collection::query()->public()->count());
         $this->assertTrue(ActivityLog::query()->where('created_at', '<', now()->subMonths(6))->exists(), 'activity should span the past year');
+        $this->assertTrue(User::query()->where('username', 'mika_reads')->firstOrFail()->following()->exists(), 'members follow each other');
     }
 
     public function test_reseeding_the_community_adds_nothing_twice(): void
     {
-        $counts = fn () => [User::query()->count(), LibraryEntry::query()->count(), JournalEntry::query()->count(), ActivityLog::query()->count()];
+        $counts = fn () => [User::query()->count(), LibraryEntry::query()->count(), JournalEntry::query()->count(), ActivityLog::query()->count(), DB::table('follows')->count()];
         $before = $counts();
 
         $this->seed(CommunitySeeder::class);

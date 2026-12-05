@@ -73,6 +73,7 @@ class AccountController extends Controller
             'completions' => $request->boolean('completions'),
             'reports' => $request->boolean('reports'),
             'account' => $request->boolean('account'),
+            'follows' => $request->boolean('follows'),
             'announcements' => $request->boolean('announcements'),
         ];
 

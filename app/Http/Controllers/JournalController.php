@@ -74,6 +74,10 @@ class JournalController extends Controller
             });
         }
 
+        if ($request->boolean('following') && $request->user()) {
+            $query->whereIn('user_id', $request->user()->following()->select('users.id'));
+        }
+
         $reviews = $query->orderByDesc('entry_date')->orderByDesc('id')->paginate(15)->withQueryString();
 
         return view('journal.public-reviews', compact('reviews'));

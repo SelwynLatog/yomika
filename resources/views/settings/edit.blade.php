@@ -105,6 +105,11 @@
                           label="Account &amp; Role Changes"
                           description="Receive alerts when an administrator modifies your account status or role." />
 
+                <x-toggle name="follows"
+                          :checked="$user->wantsNotification('follows')"
+                          label="New Followers"
+                          description="Receive a notification when someone starts following you." />
+
                 <x-toggle name="announcements"
                           :checked="$user->wantsNotification('announcements')"
                           label="Platform Announcements"

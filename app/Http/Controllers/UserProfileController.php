@@ -12,12 +12,13 @@ use Illuminate\View\View;
 class UserProfileController extends Controller
 {
     /**
-     * A member's public profile: library totals, favourites, public collections and public reviews.
+     * A member's public profile: library totals, follows, favourites, public collections and public reviews.
      * Private journal entries, private collections, the shelf and activity stay private.
      */
     public function show(User $user): View
     {
         abort_if($user->is_suspended, 404);
+        $user->loadCount(['followers', 'following']);
 
         $totals = LibraryEntry::query()
             ->forUser($user)
@@ -53,6 +54,14 @@ class UserProfileController extends Controller
             ->limit(5)
             ->get();
 
-        return view('users.show', compact('user', 'totals', 'favorites', 'collections', 'reviews'));
+        $following = $user->following()
+            ->where('is_suspended', false)
+            ->latest('follows.created_at')
+            ->limit(12)
+            ->get(['users.id', 'users.name', 'users.username', 'users.avatar_path']);
+
+        $isFollowing = auth()->user()?->isFollowing($user) ?? false;
+
+        return view('users.show', compact('user', 'totals', 'favorites', 'collections', 'reviews', 'following', 'isFollowing'));
     }
 }

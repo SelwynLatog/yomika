@@ -11,6 +11,11 @@
             <div>
                 <h1 class="text-2xl">{{ $user->name }}</h1>
                 <div class="text-xs opacity-75">{{ '@' . $user->username }} &middot; Joined {{ $user->created_at?->format('M Y') }}</div>
+                <div class="text-sm mt-1.5">
+                    <span class="font-bold">{{ number_format($user->followers_count) }}</span> <span class="opacity-75">{{ Str::plural('follower', $user->followers_count) }}</span>
+                    <span class="opacity-50 mx-1">&middot;</span>
+                    <span class="font-bold">{{ number_format($user->following_count) }}</span> <span class="opacity-75">following</span>
+                </div>
                 @if ($user->bio)
                     <p class="text-sm opacity-90 mt-2 max-w-xl">{{ $user->bio }}</p>
                 @endif
@@ -21,6 +26,18 @@
                 <a href="{{ route('stats.index') }}" class="glass-btn text-xs">Stats</a>
                 <a href="{{ route('settings.edit') }}" class="glass-btn-primary text-xs">Edit Profile</a>
             </div>
+        @elseauth
+            <form method="POST" action="{{ $isFollowing ? route('users.unfollow', $user) : route('users.follow', $user) }}">
+                @csrf
+                @if ($isFollowing)
+                    @method('DELETE')
+                    <button type="submit" class="glass-btn text-xs">Unfollow</button>
+                @else
+                    <button type="submit" class="glass-btn-primary text-xs">Follow</button>
+                @endif
+            </form>
+        @else
+            <a href="{{ route('login') }}" class="glass-btn text-xs">Sign in to follow</a>
         @endif
     </div>
 
@@ -78,17 +95,34 @@
             </section>
         </div>
 
-        <div class="glass-card p-5 h-fit">
-            <h2 class="text-base font-bold mb-3">Public Collections</h2>
-            <div class="space-y-2">
-                @forelse ($collections as $collection)
-                    <a href="{{ route('collections.public', $collection) }}" class="block p-3 rounded-xl bg-white/10 hover:bg-white/20 transition text-xs">
-                        <div class="font-bold">{{ $collection->name }}</div>
-                        <div class="opacity-75 mt-0.5">{{ $collection->titles_count }} {{ Str::plural('title', $collection->titles_count) }}</div>
+        <div class="space-y-6">
+            <div class="glass-card p-5">
+                <h2 class="text-base font-bold mb-3">Following</h2>
+                @forelse ($following as $followed)
+                    <a href="{{ route('users.show', $followed) }}" class="flex items-center gap-3 py-1.5 hover:underline">
+                        <img loading="lazy" decoding="async" src="{{ $followed->avatar_url }}" alt="" class="w-8 h-8 rounded-full object-cover shrink-0">
+                        <span class="min-w-0 text-sm">
+                            <span class="block font-semibold truncate">{{ $followed->name }}</span>
+                            <span class="block text-xs opacity-75 truncate">{{ '@' . $followed->username }}</span>
+                        </span>
                     </a>
                 @empty
-                    <p class="text-xs opacity-75">No public collections yet.</p>
+                    <p class="text-xs opacity-75">Not following anyone yet.</p>
                 @endforelse
+            </div>
+
+            <div class="glass-card p-5">
+                <h2 class="text-base font-bold mb-3">Public Collections</h2>
+                <div class="space-y-2">
+                    @forelse ($collections as $collection)
+                        <a href="{{ route('collections.public', $collection) }}" class="block p-3 rounded-xl bg-white/10 hover:bg-white/20 transition text-xs">
+                            <div class="font-bold">{{ $collection->name }}</div>
+                            <div class="opacity-75 mt-0.5">{{ $collection->titles_count }} {{ Str::plural('title', $collection->titles_count) }}</div>
+                        </a>
+                    @empty
+                        <p class="text-xs opacity-75">No public collections yet.</p>
+                    @endforelse
+                </div>
             </div>
         </div>
     </div>
