@@ -11,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CollectionController extends Controller
@@ -48,7 +47,7 @@ class CollectionController extends Controller
     public function store(CollectionRequest $request, ActivityLogger $activityLogger): RedirectResponse
     {
         $name = $request->string('name')->trim()->value();
-        $slug = $this->uniqueSlug($name);
+        $slug = Collection::uniqueSlug($name);
 
         $collection = Collection::query()->create([
             'user_id' => $request->user()->id,
@@ -180,19 +179,5 @@ class CollectionController extends Controller
         });
 
         return response()->json(['ok' => true, 'message' => 'Order saved.']);
-    }
-
-    protected function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'collection';
-        $slug = $base;
-        $counter = 2;
-
-        while (Collection::query()->where('slug', $slug)->exists()) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 }

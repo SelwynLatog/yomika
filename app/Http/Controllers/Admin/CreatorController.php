@@ -8,7 +8,6 @@ use App\Models\Creator;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -55,7 +54,7 @@ class CreatorController extends Controller
         $creator = Creator::query()->create([
             'name' => $name,
             'kind' => $kind,
-            'slug' => $this->uniqueSlug($name . '-' . $kind->value),
+            'slug' => Creator::uniqueSlug($name.'-'.$kind->value),
         ]);
 
         $activityLogger->log($request->user(), 'admin_creator_created', "Created {$kind->label()} \"{$creator->name}\".", $creator);
@@ -86,7 +85,6 @@ class CreatorController extends Controller
         $creator->update([
             'name' => $name,
             'kind' => $kind,
-            'slug' => $this->uniqueSlug($name . '-' . $kind->value, $creator->id),
         ]);
 
         $activityLogger->log($request->user(), 'admin_creator_updated', "Updated creator \"{$creator->name}\".", $creator);
@@ -102,23 +100,5 @@ class CreatorController extends Controller
         $activityLogger->log($request->user(), 'admin_creator_deleted', "Deleted creator \"{$name}\".");
 
         return back()->with('toast', ['type' => 'info', 'message' => "Deleted {$name}."]);
-    }
-
-    protected function uniqueSlug(string $source, ?int $ignoreId = null): string
-    {
-        $base = Str::slug($source) ?: 'creator';
-        $slug = $base;
-        $counter = 2;
-
-        while (Creator::query()
-            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-            ->where('slug', $slug)
-            ->exists()
-        ) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 }

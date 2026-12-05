@@ -7,7 +7,6 @@ use App\Models\Genre;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class GenreController extends Controller
@@ -32,7 +31,7 @@ class GenreController extends Controller
         ]);
 
         $name = trim($validated['name']);
-        $slug = $this->uniqueSlug($name);
+        $slug = Genre::uniqueSlug($name);
 
         $genre = Genre::query()->create([
             'name' => $name,
@@ -51,10 +50,7 @@ class GenreController extends Controller
         ]);
 
         $name = trim($validated['name']);
-        $genre->update([
-            'name' => $name,
-            'slug' => $this->uniqueSlug($name, $genre->id),
-        ]);
+        $genre->update(['name' => $name]);
 
         $activityLogger->log($request->user(), 'admin_genre_updated', "Updated genre \"{$genre->name}\".", $genre);
 
@@ -69,23 +65,5 @@ class GenreController extends Controller
         $activityLogger->log($request->user(), 'admin_genre_deleted', "Deleted genre \"{$name}\".");
 
         return back()->with('toast', ['type' => 'info', 'message' => "Genre \"{$name}\" deleted."]);
-    }
-
-    protected function uniqueSlug(string $name, ?int $ignoreId = null): string
-    {
-        $base = Str::slug($name) ?: 'genre';
-        $slug = $base;
-        $counter = 2;
-
-        while (Genre::query()
-            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-            ->where('slug', $slug)
-            ->exists()
-        ) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 }

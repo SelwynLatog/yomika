@@ -9,8 +9,6 @@ class Wallpaper
 {
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
 
-    protected static ?array $memo = null;
-
     /**
      * List all available wallpaper files in public/images/bg sorted alphabetically.
      *
@@ -18,17 +16,13 @@ class Wallpaper
      */
     public static function all(): array
     {
-        if (static::$memo !== null && ! app()->runningUnitTests()) {
-            return static::$memo;
-        }
-
         $directory = public_path('images/bg');
 
         if (! File::isDirectory($directory)) {
             return [];
         }
 
-        $files = collect(File::files($directory))
+        return collect(File::files($directory))
             ->filter(function (\SplFileInfo $file) {
                 return in_array(strtolower($file->getExtension()), self::EXTENSIONS, true);
             })
@@ -39,16 +33,10 @@ class Wallpaper
 
                 return [
                     'filename' => $filename,
-                    'url' => asset('images/bg/' . rawurlencode($filename)),
+                    'url' => asset('images/bg/'.rawurlencode($filename)),
                 ];
             })
             ->all();
-
-        if (! app()->runningUnitTests()) {
-            static::$memo = $files;
-        }
-
-        return $files;
     }
 
     public static function currentFilename(): ?string
@@ -76,6 +64,6 @@ class Wallpaper
     {
         $filename = self::currentFilename();
 
-        return $filename ? asset('images/bg/' . rawurlencode($filename)) : null;
+        return $filename ? asset('images/bg/'.rawurlencode($filename)) : null;
     }
 }

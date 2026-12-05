@@ -15,7 +15,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TitleController extends Controller
@@ -55,32 +54,18 @@ class TitleController extends Controller
 
     public function store(TitleRequest $request, ActivityLogger $activityLogger): RedirectResponse
     {
-        $titleText = $request->string('title')->trim()->value();
-        $slug = $request->filled('slug')
-            ? $this->uniqueSlug($request->string('slug')->value())
-            : $this->uniqueSlug($titleText);
+        $slug = Title::uniqueSlug($request->filled('slug') ? $request->string('slug')->value() : $request->string('title')->value());
 
         $coverPath = null;
         if ($request->hasFile('cover')) {
             $coverPath = $request->file('cover')->store('covers', 'public');
         }
 
-        $title = DB::transaction(function () use ($request, $titleText, $slug, $coverPath, $activityLogger) {
+        $title = DB::transaction(function () use ($request, $slug, $coverPath, $activityLogger) {
             $title = Title::query()->create([
-                'title' => $titleText,
+                ...$request->safe()->except(['slug', 'cover', 'genres', 'creators']),
                 'slug' => $slug,
-                'alternative_title' => $request->input('alternative_title'),
-                'media_type' => $request->input('media_type'),
-                'synopsis' => $request->input('synopsis'),
                 'cover_path' => $coverPath,
-                'release_year' => $request->input('release_year'),
-                'format' => $request->input('format'),
-                'publication_status' => $request->input('publication_status'),
-                'episodes_total' => $request->input('episodes_total'),
-                'chapters_total' => $request->input('chapters_total'),
-                'volumes_total' => $request->input('volumes_total'),
-                'mal_id' => $request->input('mal_id'),
-                'mal_kind' => $request->input('mal_kind'),
                 'created_by' => $request->user()->id,
             ]);
 
@@ -108,9 +93,8 @@ class TitleController extends Controller
 
     public function update(TitleRequest $request, Title $title, ActivityLogger $activityLogger): RedirectResponse
     {
-        $titleText = $request->string('title')->trim()->value();
         $slug = $request->filled('slug')
-            ? $this->uniqueSlug($request->string('slug')->value(), $title->id)
+            ? Title::uniqueSlug($request->string('slug')->value(), $title->id)
             : $title->slug;
 
         $coverPath = $title->cover_path;
@@ -121,22 +105,11 @@ class TitleController extends Controller
             $coverPath = $request->file('cover')->store('covers', 'public');
         }
 
-        DB::transaction(function () use ($request, $title, $titleText, $slug, $coverPath, $activityLogger) {
+        DB::transaction(function () use ($request, $title, $slug, $coverPath, $activityLogger) {
             $title->update([
-                'title' => $titleText,
+                ...$request->safe()->except(['slug', 'cover', 'genres', 'creators']),
                 'slug' => $slug,
-                'alternative_title' => $request->input('alternative_title'),
-                'media_type' => $request->input('media_type'),
-                'synopsis' => $request->input('synopsis'),
                 'cover_path' => $coverPath,
-                'release_year' => $request->input('release_year'),
-                'format' => $request->input('format'),
-                'publication_status' => $request->input('publication_status'),
-                'episodes_total' => $request->input('episodes_total'),
-                'chapters_total' => $request->input('chapters_total'),
-                'volumes_total' => $request->input('volumes_total'),
-                'mal_id' => $request->input('mal_id'),
-                'mal_kind' => $request->input('mal_kind'),
             ]);
 
             $title->genres()->sync($request->input('genres', []));
@@ -198,23 +171,5 @@ class TitleController extends Controller
         $activityLogger->log($request->user(), 'admin_relation_removed', "Removed relation on \"{$title->title}\".", $title);
 
         return back()->with('toast', ['type' => 'info', 'message' => 'Relation removed.']);
-    }
-
-    protected function uniqueSlug(string $source, ?int $ignoreId = null): string
-    {
-        $base = Str::slug($source) ?: 'title';
-        $slug = $base;
-        $counter = 2;
-
-        while (Title::withTrashed()
-            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-            ->where('slug', $slug)
-            ->exists()
-        ) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 }

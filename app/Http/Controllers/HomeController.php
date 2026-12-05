@@ -105,16 +105,20 @@ class HomeController extends Controller
                 ->forUser($user)
                 ->whereIn('status', $backlogStatuses)
                 ->with('title')
-                ->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")
+                ->orderByPriority()
                 ->latest('id')
                 ->limit(4)
                 ->get();
 
+            $statusCounts = LibraryEntry::query()->forUser($user)->has('title')
+                ->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
+
             $summary = [
-                'library' => LibraryEntry::query()->forUser($user)->count(),
-                'in_progress' => LibraryEntry::query()->forUser($user)->whereIn('status', [LibraryStatus::Watching->value, LibraryStatus::Reading->value])->count(),
-                'backlog' => LibraryEntry::query()->forUser($user)->whereIn('status', $backlogStatuses)->count(),
-                'completed_this_year' => LibraryEntry::query()->forUser($user)->status(LibraryStatus::Completed)->whereYear('completed_on', now()->year)->count(),
+                'library' => $statusCounts->sum(),
+                'in_progress' => $statusCounts->only([LibraryStatus::Watching->value, LibraryStatus::Reading->value])->sum(),
+                'backlog' => $statusCounts->only($backlogStatuses)->sum(),
+                'completed_this_year' => LibraryEntry::query()->forUser($user)->status(LibraryStatus::Completed)
+                    ->whereBetween('completed_on', [now()->startOfYear(), now()->endOfYear()])->count(),
             ];
         }
 

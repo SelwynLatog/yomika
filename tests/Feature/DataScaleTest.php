@@ -40,7 +40,7 @@ class DataScaleTest extends TestCase
         foreach (['grid', 'list'] as $view) {
             $response = $this->actingAs($this->user)->get(route('library.index', ['view' => $view]))->assertOk();
             $shown = $response->viewData('entries')->count();
-            $this->assertSame($shown, substr_count($response->getContent(), 'x-data="progressWidget('), "{$view} view renders entries more than once");
+            $this->assertSame($shown, substr_count($response->getContent(), 'x-data="progressWidget({'), "{$view} view renders entries more than once");
         }
 
         // The last choice is remembered without the parameter.

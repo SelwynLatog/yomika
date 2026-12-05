@@ -31,7 +31,7 @@ class BacklogController extends Controller
 
         $entries = $query
             ->with(['title.genres', 'tags'])
-            ->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")
+            ->orderByPriority()
             ->orderByDesc('created_at')
             ->paginate(24)
             ->withQueryString();

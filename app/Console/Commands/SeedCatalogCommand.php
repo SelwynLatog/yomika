@@ -64,7 +64,7 @@ class SeedCatalogCommand extends Command
         $existingSlugs = Title::withTrashed()->pluck('slug')->flip()->all();
         $existingNameKeys = Title::withTrashed()
             ->get(['title', 'media_type'])
-            ->map(fn (Title $t) => $t->media_type->value . ':' . mb_strtolower(trim($t->title)))
+            ->map(fn (Title $t) => $t->media_type->value.':'.mb_strtolower(trim($t->title)))
             ->flip()
             ->all();
 
@@ -74,12 +74,12 @@ class SeedCatalogCommand extends Command
         $mangaItems = $this->fetchPopularMedia('MANGA', $mangaTarget, $existingMangaMal, $existingNameKeys);
 
         $allNew = array_merge($animeItems, $mangaItems);
-        $this->info('Fetched ' . count($allNew) . ' unique new titles. Saving to database...');
+        $this->info('Fetched '.count($allNew).' unique new titles. Saving to database...');
 
         $genreCache = Genre::query()->pluck('id', 'slug')->all();
         $creatorCache = [];
         foreach (Creator::query()->get(['id', 'name', 'kind']) as $c) {
-            $creatorCache[$c->kind->value . ':' . mb_strtolower($c->name)] = $c->id;
+            $creatorCache[$c->kind->value.':'.mb_strtolower($c->name)] = $c->id;
         }
 
         $createdTitles = [];
@@ -122,9 +122,9 @@ class SeedCatalogCommand extends Command
                 if (! empty($item['creators'])) {
                     $cIds = [];
                     foreach ($item['creators'] as $cData) {
-                        $ckey = $cData['kind']->value . ':' . mb_strtolower($cData['name']);
+                        $ckey = $cData['kind']->value.':'.mb_strtolower($cData['name']);
                         if (! isset($creatorCache[$ckey])) {
-                            $cSlug = $this->uniqueCreatorSlug($cData['name'], $cData['kind']);
+                            $cSlug = Creator::uniqueSlug($cData['name'].'-'.$cData['kind']->value);
                             $c = Creator::query()->firstOrCreate(
                                 ['name' => mb_strimwidth($cData['name'], 0, 175, ''), 'kind' => $cData['kind']],
                                 ['slug' => $cSlug]
@@ -217,7 +217,7 @@ class SeedCatalogCommand extends Command
                 }
 
                 $mediaType = $alType === 'MANGA' ? MediaType::Manga : MediaType::Anime;
-                $nameKey = $mediaType->value . ':' . mb_strtolower($titleName);
+                $nameKey = $mediaType->value.':'.mb_strtolower($titleName);
                 if (isset($seenNameKeys[$nameKey])) {
                     continue;
                 }
@@ -258,7 +258,7 @@ class SeedCatalogCommand extends Command
                     'episodes' => $raw['episodes'] ?? null,
                     'chapters' => $raw['chapters'] ?? null,
                     'volumes' => $raw['volumes'] ?? null,
-                    'synopsis' => $this->cleanSynopsis((string) ($raw['description'] ?? '')),
+                    'synopsis' => Title::synopsisFromImport((string) ($raw['description'] ?? '')),
                     'genres' => $raw['genres'] ?? [],
                     'creators' => $creators,
                     'cover_url' => $raw['coverImage']['extraLarge'] ?? ($raw['coverImage']['large'] ?? null),
@@ -269,7 +269,7 @@ class SeedCatalogCommand extends Command
                 }
             }
 
-            $this->line("Fetched {$alType} page {$page} (" . count($collected) . "/{$limit})");
+            $this->line("Fetched {$alType} page {$page} (".count($collected)."/{$limit})");
             if (! ($pageData['pageInfo']['hasNextPage'] ?? false)) {
                 break;
             }
@@ -283,13 +283,11 @@ class SeedCatalogCommand extends Command
 
     protected function postGraphql(string $query, array $variables): ?array
     {
-        $caOptions = $this->caOptions();
 
         for ($attempt = 1; $attempt <= 4; $attempt++) {
             try {
                 $resp = Http::connectTimeout(15)
                     ->timeout(25)
-                    ->withOptions($caOptions)
                     ->withHeaders(['User-Agent' => 'YOMIKA/1.0'])
                     ->post('https://graphql.anilist.co', [
                         'query' => $query,
@@ -299,6 +297,7 @@ class SeedCatalogCommand extends Command
                 if ($resp->status() === 429 || $resp->serverError()) {
                     $wait = max(5, min(65, (int) $resp->header('Retry-After', '5')));
                     sleep($wait);
+
                     continue;
                 }
 
@@ -307,7 +306,7 @@ class SeedCatalogCommand extends Command
                 }
             } catch (\Throwable $e) {
                 if ($attempt === 4) {
-                    $this->warn('GraphQL request failed: ' . $e->getMessage());
+                    $this->warn('GraphQL request failed: '.$e->getMessage());
 
                     return null;
                 }
@@ -322,11 +321,10 @@ class SeedCatalogCommand extends Command
     {
         $total = count($entries);
         $this->info("Downloading {$total} cover images...");
-        $caOptions = $this->caOptions();
         $done = 0;
 
         foreach (array_chunk($entries, 10) as $batch) {
-            $responses = Http::pool(function (Pool $pool) use ($batch, $caOptions) {
+            $responses = Http::pool(function (Pool $pool) use ($batch) {
                 $reqs = [];
                 foreach ($batch as $idx => $entry) {
                     if (empty($entry['cover_url'])) {
@@ -335,7 +333,6 @@ class SeedCatalogCommand extends Command
                     $reqs[] = $pool->as((string) $idx)
                         ->connectTimeout(10)
                         ->timeout(20)
-                        ->withOptions($caOptions)
                         ->get($entry['cover_url']);
                 }
 
@@ -385,7 +382,7 @@ class SeedCatalogCommand extends Command
             return;
         }
 
-        $this->info('Resolving cover URLs for ' . $missing->count() . ' titles in batches of 50...');
+        $this->info('Resolving cover URLs for '.$missing->count().' titles in batches of 50...');
         $query = 'query ($ids: [Int], $type: MediaType) { Page(perPage: 50) { media(idMal_in: $ids, type: $type) { idMal coverImage { extraLarge large } } } }';
         $toDownload = [];
 
@@ -452,17 +449,7 @@ class SeedCatalogCommand extends Command
             json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
         );
 
-        $this->info('Exported ' . count($payload) . ' extra titles to database/data/catalog_extra.json.');
-    }
-
-    protected function caOptions(): array
-    {
-        $cainfo = (string) ini_get('curl.cainfo');
-        if ($cainfo === '' && file_exists('C:\\laragon\\etc\\ssl\\cacert.pem')) {
-            return ['verify' => 'C:\\laragon\\etc\\ssl\\cacert.pem'];
-        }
-
-        return [];
+        $this->info('Exported '.count($payload).' extra titles to database/data/catalog_extra.json.');
     }
 
     protected function mapFormat(?string $format, string $alType): string
@@ -497,18 +484,6 @@ class SeedCatalogCommand extends Command
         };
     }
 
-    protected function cleanSynopsis(string $raw): ?string
-    {
-        $text = preg_replace('/<br\s*\/?>/i', "\n", $raw) ?? $raw;
-        $text = strip_tags($text);
-        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/\s*\[Written by MAL Rewrite\]\s*$/i', '', $text) ?? $text;
-        $text = preg_replace('/\n{3,}/', "\n\n", $text) ?? $text;
-        $trimmed = trim($text);
-
-        return $trimmed !== '' ? $trimmed : null;
-    }
-
     protected function uniqueSlug(string $title, array &$usedSlugs): string
     {
         $base = Str::slug($title) ?: 'title';
@@ -522,21 +497,6 @@ class SeedCatalogCommand extends Command
         }
 
         $usedSlugs[$slug] = true;
-
-        return $slug;
-    }
-
-    protected function uniqueCreatorSlug(string $name, CreatorKind $kind): string
-    {
-        $base = Str::slug($name . '-' . $kind->value) ?: 'creator';
-        $base = mb_substr($base, 0, 185);
-        $slug = $base;
-        $counter = 2;
-
-        while (Creator::query()->where('slug', $slug)->exists()) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
 
         return $slug;
     }

@@ -94,7 +94,7 @@ class SyncMalCommand extends Command
                         [$item, $confidence, $kind] = $this->resolveJikanEntry($title, $overrides);
                     } catch (ConnectionException $e) {
                         if ($source === 'auto') {
-                            $this->warn('Jikan API unreachable (' . $e->getMessage() . '). Switching to AniList GraphQL (idMal sync)...');
+                            $this->warn('Jikan API unreachable ('.$e->getMessage().'). Switching to AniList GraphQL (idMal sync)...');
                             $activeProvider = 'anilist';
                             [$item, $confidence, $kind] = $this->resolveAnilistEntry($title, $overrides);
                         } else {
@@ -105,18 +105,20 @@ class SyncMalCommand extends Command
                     [$item, $confidence, $kind] = $this->resolveAnilistEntry($title, $overrides);
                 }
             } catch (ConnectionException $e) {
-                $this->warn('Network unavailable or metadata API unreachable (' . $e->getMessage() . '). Exiting cleanly.');
+                $this->warn('Network unavailable or metadata API unreachable ('.$e->getMessage().'). Exiting cleanly.');
 
                 return self::SUCCESS;
             } catch (\Throwable $e) {
                 $notFound[] = "{$title->title} ({$title->slug})";
                 $this->line("[{$num}/{$total}] {$title->title} -> Matched: None (#0) [NOT FOUND]");
+
                 continue;
             }
 
             if ($item === null) {
                 $notFound[] = "{$title->title} ({$title->slug})";
                 $this->line("[{$num}/{$total}] {$title->title} -> Matched: None (#0) [NOT FOUND]");
+
                 continue;
             }
 
@@ -172,7 +174,7 @@ class SyncMalCommand extends Command
                 }
 
                 if ($title->synopsis === null && ! empty($item['synopsis'])) {
-                    $title->synopsis = $this->cleanSynopsis((string) $item['synopsis']);
+                    $title->synopsis = Title::synopsisFromImport((string) $item['synopsis']);
                 }
 
                 if ($title->alternative_title === null && ! empty($item['alternative_title']) && strcasecmp($item['alternative_title'], $title->title) !== 0) {
@@ -212,7 +214,7 @@ class SyncMalCommand extends Command
                         ->map(function (string $sName) {
                             return Creator::query()->firstOrCreate(
                                 ['name' => $sName, 'kind' => CreatorKind::Studio],
-                                ['slug' => $this->uniqueCreatorSlug($sName, CreatorKind::Studio)]
+                                ['slug' => Creator::uniqueSlug($sName.'-'.CreatorKind::Studio->value)]
                             )->id;
                         })->all();
                     $title->creators()->syncWithoutDetaching($studioIds);
@@ -225,7 +227,7 @@ class SyncMalCommand extends Command
                         ->map(function (string $aName) {
                             return Creator::query()->firstOrCreate(
                                 ['name' => $aName, 'kind' => CreatorKind::Author],
-                                ['slug' => $this->uniqueCreatorSlug($aName, CreatorKind::Author)]
+                                ['slug' => Creator::uniqueSlug($aName.'-'.CreatorKind::Author->value)]
                             )->id;
                         })->all();
                     $title->creators()->syncWithoutDetaching($authorIds);
@@ -237,14 +239,14 @@ class SyncMalCommand extends Command
 
         $this->newLine();
         $this->info(" === SYNC SUMMARY (Provider: {$activeProvider}) ===");
-        $this->line('Processed: ' . $total);
-        $this->line('Low Confidence (' . count($lowConfidence) . '):');
+        $this->line('Processed: '.$total);
+        $this->line('Low Confidence ('.count($lowConfidence).'):');
         foreach ($lowConfidence as $line) {
-            $this->warn('  - ' . $line);
+            $this->warn('  - '.$line);
         }
-        $this->line('Not Found (' . count($notFound) . '):');
+        $this->line('Not Found ('.count($notFound).'):');
         foreach ($notFound as $line) {
-            $this->error('  - ' . $line);
+            $this->error('  - '.$line);
         }
 
         return self::SUCCESS;
@@ -280,7 +282,7 @@ class SyncMalCommand extends Command
             $params['type'] = $jikanType;
         }
 
-        $resp = $this->throttledGet('https://api.jikan.moe/v4/' . $kind->value, true, $params);
+        $resp = $this->throttledGet('https://api.jikan.moe/v4/'.$kind->value, true, $params);
         if (! $resp || ! $resp->successful()) {
             return [null, 'NOT FOUND', $kind];
         }
@@ -377,10 +379,10 @@ class SyncMalCommand extends Command
         $overrideId = $overrides[$title->slug] ?? $title->mal_id;
 
         $fields = 'id idMal format episodes chapters volumes startDate { year } '
-            . 'title { romaji english native } synonyms description(asHtml: false) '
-            . 'genres coverImage { extraLarge large } '
-            . 'studios(isMain: true) { nodes { name } } '
-            . 'staff(sort: RELEVANCE, perPage: 6) { edges { role node { name { full } } } }';
+            .'title { romaji english native } synonyms description(asHtml: false) '
+            .'genres coverImage { extraLarge large } '
+            .'studios(isMain: true) { nodes { name } } '
+            .'staff(sort: RELEVANCE, perPage: 6) { edges { role node { name { full } } } }';
 
         if ($overrideId) {
             $resp = $this->throttledPost('https://graphql.anilist.co', [
@@ -528,19 +530,6 @@ class SyncMalCommand extends Command
         };
     }
 
-    protected function cleanSynopsis(string $raw): ?string
-    {
-        $text = preg_replace('/<br\s*\/?>/i', "\n", $raw) ?? $raw;
-        $text = strip_tags($text);
-        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/\s*\[Written by MAL Rewrite\]\s*$/i', '', $text) ?? $text;
-        $text = preg_replace('/\n{3,}/', "\n\n", $text) ?? $text;
-
-        $trimmed = trim($text);
-
-        return $trimmed !== '' ? $trimmed : null;
-    }
-
     protected function mapFormatToJikanType(?string $format, MalKind $kind): ?string
     {
         if (! $format) {
@@ -570,16 +559,9 @@ class SyncMalCommand extends Command
 
     protected function httpClient(): PendingRequest
     {
-        $client = Http::connectTimeout(12)
+        return Http::connectTimeout(12)
             ->timeout(20)
             ->withHeaders(['User-Agent' => 'YOMIKA/1.0 (Personal Anime & Manga Library)']);
-
-        $cainfo = (string) ini_get('curl.cainfo');
-        if ($cainfo === '' && file_exists('C:\\laragon\\etc\\ssl\\cacert.pem')) {
-            $client = $client->withOptions(['verify' => 'C:\\laragon\\etc\\ssl\\cacert.pem']);
-        }
-
-        return $client;
     }
 
     protected function throttledGet(string $url, bool $enforceDelay = true, array $query = []): ?Response
@@ -616,6 +598,7 @@ class SyncMalCommand extends Command
                     throw $e;
                 }
                 sleep(5);
+
                 continue;
             }
 
@@ -623,6 +606,7 @@ class SyncMalCommand extends Command
                 if ($attempt < $maxAttempts) {
                     $retryAfter = (int) $response->header('Retry-After', '5');
                     sleep(max(5, min(65, $retryAfter)));
+
                     continue;
                 }
             }
@@ -631,19 +615,5 @@ class SyncMalCommand extends Command
         }
 
         return null;
-    }
-
-    protected function uniqueCreatorSlug(string $name, CreatorKind $kind): string
-    {
-        $base = Str::slug($name . '-' . $kind->value) ?: 'creator';
-        $slug = $base;
-        $counter = 2;
-
-        while (Creator::query()->where('slug', $slug)->exists()) {
-            $slug = "{$base}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
     }
 }

@@ -72,6 +72,14 @@ class LibraryEntry extends Model
         return $query->where('user_id', $userId);
     }
 
+    /**
+     * High priority first, then medium, low and unset.
+     */
+    public function scopeOrderByPriority(Builder $query): Builder
+    {
+        return $query->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END");
+    }
+
     public function scopeStatus(Builder $query, LibraryStatus|string $status): Builder
     {
         $value = $status instanceof LibraryStatus ? $status->value : $status;

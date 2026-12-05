@@ -225,20 +225,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-    function glassTuner() {
-        return {
-            cfg: window.yomikaGlass.load(),
-            sync() {
-                window.yomikaGlass.apply(this.cfg);
-            },
-            reset() {
-                this.cfg = window.yomikaGlass.reset();
-                window.dispatchEvent(new CustomEvent('yomika-toast', { detail: { message: 'Glass tuner reset to defaults.', type: 'info' } }));
-            }
-        };
-    }
-</script>
-@endpush

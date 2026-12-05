@@ -29,6 +29,12 @@ class User extends Authenticatable
         'notification_preferences',
     ];
 
+    /** Neutral silhouette shown until a user uploads an avatar. */
+    private const DEFAULT_AVATAR = 'data:image/svg+xml,'
+        .'%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"%3E%3Cdefs%3E%3CclipPath id="c"%3E%3Ccircle cx="64" cy="64" r="64"/%3E%3C/clipPath%3E%3C/defs%3E'
+        .'%3Cg clip-path="url(%23c)"%3E%3Crect width="128" height="128" fill="%238b95a5"/%3E%3Ccircle cx="64" cy="46" r="22" fill="%23e5e9f0"/%3E'
+        .'%3Cpath d="M20 124c0-25 20-42 44-42s44 17 44 42" fill="%23e5e9f0"/%3E%3C/g%3E%3C/svg%3E';
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -101,18 +107,14 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    /**
+     * The first admin account cannot be demoted, suspended or deleted. Looked up once per request.
+     */
     public function isPrimaryAdmin(): bool
     {
-        static $firstAdminId = false;
+        $primaryAdminId = once(fn () => static::query()->where('role', UserRole::Admin->value)->orderBy('id')->value('id'));
 
-        if ($firstAdminId === false) {
-            $firstAdminId = static::query()
-                ->where('role', UserRole::Admin->value)
-                ->orderBy('id')
-                ->value('id');
-        }
-
-        return $firstAdminId !== null && (int) $this->id === (int) $firstAdminId;
+        return $primaryAdminId !== null && $this->id === (int) $primaryAdminId;
     }
 
     public function wantsNotification(string $key): bool
@@ -125,37 +127,11 @@ class User extends Authenticatable
     protected function avatarUrl(): Attribute
     {
         return Attribute::get(function (): string {
-            static $defaultSvg = null;
-            static $existsMemo = [];
-
-            if ($this->avatar_path) {
-                $rel = ltrim($this->avatar_path, '/');
-                if (! array_key_exists($rel, $existsMemo)) {
-                    $existsMemo[$rel] = app()->runningUnitTests()
-                        ? Storage::disk('public')->exists($rel)
-                        : is_file(storage_path('app/public/' . $rel));
-                }
-
-                if ($existsMemo[$rel]) {
-                    return asset('storage/' . $rel);
-                }
+            if ($this->avatar_path && Storage::disk('public')->exists($this->avatar_path)) {
+                return asset('storage/'.$this->avatar_path);
             }
 
-            if ($defaultSvg === null) {
-                // Classic neutral silhouette default avatar
-                $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
-                    . '<defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>'
-                    . '<g clip-path="url(#c)">'
-                    . '<rect width="128" height="128" fill="#8b95a5"/>'
-                    . '<circle cx="64" cy="46" r="22" fill="#e5e9f0"/>'
-                    . '<path d="M20 124c0-25 20-42 44-42s44 17 44 42" fill="#e5e9f0"/>'
-                    . '</g>'
-                    . '</svg>';
-
-                $defaultSvg = 'data:image/svg+xml;base64,' . base64_encode($svg);
-            }
-
-            return $defaultSvg;
+            return self::DEFAULT_AVATAR;
         });
     }
 }
