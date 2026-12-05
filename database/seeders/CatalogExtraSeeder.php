@@ -34,7 +34,7 @@ class CatalogExtraSeeder extends Seeder
         $genreCache = Genre::query()->pluck('id', 'slug')->all();
         $creatorCache = [];
         foreach (Creator::query()->get(['id', 'name', 'kind']) as $c) {
-            $creatorCache[$c->kind->value . ':' . mb_strtolower($c->name)] = $c->id;
+            $creatorCache[$c->kind->value.':'.mb_strtolower($c->name)] = $c->id;
         }
 
         DB::transaction(function () use ($rows, $adminId, &$existingSlugs, &$genreCache, &$creatorCache) {
@@ -85,12 +85,12 @@ class CatalogExtraSeeder extends Seeder
                     $cIds = [];
                     foreach ($row['creators'] as $cData) {
                         $kind = CreatorKind::from($cData['kind']);
-                        $ckey = $kind->value . ':' . mb_strtolower($cData['name']);
+                        $ckey = $kind->value.':'.mb_strtolower($cData['name']);
                         if (! isset($creatorCache[$ckey])) {
                             $cSlug = $cData['slug'];
                             $counter = 2;
                             while (Creator::query()->where('slug', $cSlug)->exists()) {
-                                $cSlug = $cData['slug'] . '-' . $counter++;
+                                $cSlug = $cData['slug'].'-'.$counter++;
                             }
                             $c = Creator::query()->firstOrCreate(
                                 ['name' => $cData['name'], 'kind' => $kind],

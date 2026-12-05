@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "yomika/yomika",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "A personal anime and manga library: progress tracking, journal, collections, physical shelf and yearly stats.",
+    "keywords": ["laravel", "anime", "manga", "tracker", "library"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -12,7 +12,6 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
-        "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",

@@ -67,7 +67,7 @@ class ReportController extends Controller
 
             $activityLogger->log(
                 $request->user(),
-                'admin_report_' . $newStatus->value,
+                'admin_report_'.$newStatus->value,
                 "Marked report #{$report->id} as {$newStatus->label()}.",
                 $report
             );

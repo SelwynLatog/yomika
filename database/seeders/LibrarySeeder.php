@@ -69,7 +69,7 @@ class LibrarySeeder extends Seeder
                         'created_by' => $admin->id,
                     ]);
 
-                    $titlesByName['anime:' . $name] = $title;
+                    $titlesByName['anime:'.$name] = $title;
 
                     $completedOn = $idx === 0
                         ? $cursorDate->copy()
@@ -157,7 +157,7 @@ class LibrarySeeder extends Seeder
                     'created_by' => $admin->id,
                 ]);
 
-                $titlesByName['manga:' . $name] = $title;
+                $titlesByName['manga:'.$name] = $title;
 
                 $completedOn = $this->pickClusterStartDate();
                 $spanDays = max(0, (int) ceil($chapters / 12) - 1);
@@ -574,7 +574,7 @@ class LibrarySeeder extends Seeder
 
             $creatorIds = collect($item['creators'] ?? [])
                 ->map(function (array $c) {
-                    $slug = Str::slug($c['name'] . '-' . $c['kind']->value);
+                    $slug = Str::slug($c['name'].'-'.$c['kind']->value);
 
                     return Creator::query()->firstOrCreate(
                         ['name' => $c['name'], 'kind' => $c['kind']],
