@@ -89,4 +89,29 @@ class UiAccessibilityTest extends TestCase
             ->assertSee('field-error', false)
             ->assertDontSee('highlighted fields');
     }
+
+    public function test_continue_pill_stays_off_admin_pages(): void
+    {
+        $admin = User::query()->where('username', 'admin')->firstOrFail();
+        LibraryEntry::query()->forUser($this->user)->firstOrFail()->update(['user_id' => $admin->id, 'status' => 'watching', 'last_progress_at' => now()]);
+
+        $this->actingAs($admin)->get(route('home'))->assertSee('Continue where you left off');
+        $this->actingAs($admin)->get(route('admin.users.index'))->assertDontSee('Continue where you left off');
+    }
+
+    public function test_admin_users_are_listed_in_a_table_with_labelled_role_pickers(): void
+    {
+        $admin = User::query()->where('username', 'admin')->firstOrFail();
+        $html = $this->actingAs($admin)->get(route('admin.users.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<th scope="col">User</th>', $html);
+        $this->assertDoesNotMatchRegularExpression('/<select(?![^>]*aria-label)[^>]*name="role"[^>]*class="glass-input !py-1/', $html);
+    }
+
+    public function test_appearance_settings_offer_glass_presets(): void
+    {
+        $this->actingAs($this->user)->get(route('settings.edit', ['tab' => 'appearance']))
+            ->assertOk()
+            ->assertSeeInOrder(['Glass Style', 'Balanced', 'Clear', 'Frosted', 'Fine-tune']);
+    }
 }

@@ -71,13 +71,26 @@
         </section>
     @endif
 
+    {{-- Personal dashboard (authenticated) --}}
+    @if ($summary)
+        <section class="mb-9" aria-labelledby="home-summary-heading">
+            <h2 id="home-summary-heading" class="text-lg sm:text-xl font-bold mb-3.5">Your Library</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <a href="{{ route('library.index') }}" class="block"><x-stat-card title="In Library" :value="$summary['library']" class="h-full" /></a>
+                <a href="#in-progress" class="block"><x-stat-card title="In Progress" :value="$summary['in_progress']" subtitle="Watching &amp; reading" class="h-full" /></a>
+                <a href="{{ route('backlog.index') }}" class="block"><x-stat-card title="Backlog" :value="$summary['backlog']" subtitle="Planned titles" class="h-full" /></a>
+                <a href="{{ route('stats.index') }}" class="block"><x-stat-card title="Completed {{ now()->year }}" :value="$summary['completed_this_year']" :accent="true" class="h-full" /></a>
+            </div>
+        </section>
+    @endif
+
     {{-- Currently In Progress Strip (authenticated) --}}
     @auth
         @if ($inProgressEntries->isNotEmpty())
-            <section class="mb-9">
+            <section id="in-progress" class="mb-9 scroll-mt-24">
                 <div class="flex items-center justify-between mb-3.5">
                     <h2 class="text-lg sm:text-xl font-bold">Currently Watching &amp; Reading</h2>
-                    <a href="{{ route('library.index', ['status' => 'watching']) }}" class="text-xs font-semibold underline opacity-80 hover:opacity-100">View Library</a>
+                    <a href="{{ route('library.index') }}" class="text-xs font-semibold underline opacity-80 hover:opacity-100">View Library</a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                     @foreach ($inProgressEntries as $entry)
@@ -108,6 +121,30 @@
             </section>
         @endif
     @endauth
+
+    @if ($upNext->isNotEmpty())
+        <section class="mb-9">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="text-lg sm:text-xl font-bold">Up Next</h2>
+                <a href="{{ route('backlog.index') }}" class="text-xs font-semibold underline opacity-80 hover:opacity-100">View Backlog</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                @foreach ($upNext as $entry)
+                    @if ($entry->title)
+                        <a href="{{ route('catalog.show', $entry->title->slug) }}" class="glass-card p-3 flex items-center gap-3 hover:bg-white/10 transition">
+                            <img src="{{ $entry->title->cover_url }}" alt="" class="w-11 h-16 object-cover rounded-lg border border-white/25 shrink-0">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm truncate">{{ $entry->title->title }}</div>
+                                @if ($entry->priority)
+                                    <span class="glass-badge {{ $entry->priority->colorClass() }} !text-xs mt-1">{{ $entry->priority->label() }} Priority</span>
+                                @endif
+                            </div>
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- Popular in Library --}}
     <section class="mb-9">

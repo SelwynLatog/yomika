@@ -13,16 +13,18 @@ YOMIKA is a Laravel 13 web platform for cataloging anime and manga, organizing p
 ## Tech Stack
 
 - **Backend:** PHP 8.2+, Laravel 13, MySQL 8.4, Blade
-- **Frontend:** Tailwind CSS (Play CDN), Alpine.js (CDN), Chart.js (CDN), and `public/css/liquid-glass.css` (zero Node/Vite build step)
+- **Frontend:** Tailwind CSS v4 and Alpine.js bundled with Vite, Chart.js (CDN), and the `resources/css/liquid-glass.css` design system
 - **Authentication & Authorization:** Hand-written controllers, FormRequests, login throttling, suspension enforcement, Policies, and `admin` middleware
 
 ---
 
 ## Setup & Installation
 
-1. **Install dependencies:**
+1. **Install dependencies and build assets:**
    ```bash
    composer install
+   npm install
+   npm run build
    ```
 2. **Environment configuration:**
    ```bash

@@ -72,6 +72,8 @@ class HomeController extends Controller
         $userLibraryMap = collect();
         $inProgressEntries = collect();
         $heroEntry = null;
+        $upNext = collect();
+        $summary = null;
 
         if ($user) {
             $shownTitleIds = $recentlyAdded->pluck('id')
@@ -96,6 +98,24 @@ class HomeController extends Controller
                 ->get();
 
             $heroEntry = $inProgressEntries->first();
+
+            $backlogStatuses = [LibraryStatus::PlanToWatch->value, LibraryStatus::PlanToRead->value];
+
+            $upNext = LibraryEntry::query()
+                ->forUser($user)
+                ->whereIn('status', $backlogStatuses)
+                ->with('title')
+                ->orderByRaw("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")
+                ->latest('id')
+                ->limit(4)
+                ->get();
+
+            $summary = [
+                'library' => LibraryEntry::query()->forUser($user)->count(),
+                'in_progress' => LibraryEntry::query()->forUser($user)->whereIn('status', [LibraryStatus::Watching->value, LibraryStatus::Reading->value])->count(),
+                'backlog' => LibraryEntry::query()->forUser($user)->whereIn('status', $backlogStatuses)->count(),
+                'completed_this_year' => LibraryEntry::query()->forUser($user)->status(LibraryStatus::Completed)->whereYear('completed_on', now()->year)->count(),
+            ];
         }
 
         $heroTitle = $heroEntry?->title
@@ -107,6 +127,8 @@ class HomeController extends Controller
             'heroTitle',
             'heroEntry',
             'inProgressEntries',
+            'upNext',
+            'summary',
             'recentlyAdded',
             'popularTitles',
             'topRatedTitles',

@@ -284,7 +284,7 @@
 
     {{-- Floating Bottom "Continue" Pill Mini-Player (visionOS style) --}}
     @auth
-        @if ($appContinueEntry && $appContinueEntry->title)
+        @if ($appContinueEntry && $appContinueEntry->title && ! request()->routeIs('admin.*'))
             @php
                 $cEntry = $appContinueEntry;
                 $cTitle = $cEntry->title;
@@ -330,6 +330,7 @@
                         }
                     }
                  }"
+                 role="region" aria-label="Continue where you left off"
                  class="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-lg px-2">
                 <div class="glass-pill continue-pill px-3 py-2 flex items-center gap-3">
                     <a href="{{ route('catalog.show', $cTitle->slug) }}" class="shrink-0">

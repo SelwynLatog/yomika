@@ -122,37 +122,64 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold">Liquid Glass Tuner</h2>
-                        <p class="text-xs opacity-75">Changes preview immediately and persist locally in your browser.</p>
+                        <p class="text-xs opacity-75">Changes preview immediately and are saved in this browser.</p>
                     </div>
                     <button type="button" @click="reset()" class="glass-btn text-xs">Reset Defaults</button>
                 </div>
 
-                {{-- Blur Slider (8-60px) --}}
-                <div>
-                    <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                        <span>Backdrop Blur</span>
-                        <span x-text="cfg.blur + 'px'"></span>
+                @php
+                    $glassPresets = [
+                        ['name' => 'Balanced', 'hint' => 'Default. Readable on most wallpapers.', 'cfg' => ['blur' => 18, 'fillAlpha' => 0.035, 'tintAlpha' => 0.3]],
+                        ['name' => 'Clear', 'hint' => 'Shows more wallpaper. Best on dark images.', 'cfg' => ['blur' => 12, 'fillAlpha' => 0.02, 'tintAlpha' => 0.14]],
+                        ['name' => 'Frosted', 'hint' => 'Strongest contrast for busy or bright images.', 'cfg' => ['blur' => 34, 'fillAlpha' => 0.08, 'tintAlpha' => 0.4]],
+                    ];
+                @endphp
+                <fieldset>
+                    <legend class="field-label">Glass Style</legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        @foreach ($glassPresets as $preset)
+                            <button type="button"
+                                    @click="Object.assign(cfg, @js($preset['cfg'])); sync()"
+                                    :aria-pressed="(cfg.blur === {{ $preset['cfg']['blur'] }} && cfg.fillAlpha === {{ $preset['cfg']['fillAlpha'] }} && cfg.tintAlpha === {{ $preset['cfg']['tintAlpha'] }}).toString()"
+                                    class="glass-btn !rounded-2xl !justify-start text-left flex-col !items-start gap-0.5 aria-pressed:ring-2 aria-pressed:ring-[var(--accent)]">
+                                <span class="text-sm font-semibold">{{ $preset['name'] }}</span>
+                                <span class="text-xs opacity-75 font-normal">{{ $preset['hint'] }}</span>
+                            </button>
+                        @endforeach
                     </div>
-                    <input type="range" min="8" max="60" step="1" x-model.number="cfg.blur" @input="sync()" class="w-full accent-accent">
-                </div>
+                </fieldset>
 
-                {{-- Glass Opacity Slider --}}
-                <div>
-                    <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                        <span>Glass Frost Fill</span>
-                        <span x-text="Math.round(cfg.fillAlpha * 100) + '%'"></span>
-                    </div>
-                    <input type="range" min="0" max="0.24" step="0.005" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-accent">
-                </div>
+                <details class="group">
+                    <summary class="cursor-pointer text-xs font-semibold opacity-85 hover:opacity-100">Fine-tune</summary>
+                    <div class="space-y-6 mt-4">
+                        {{-- Blur Slider (8-60px) --}}
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span>Backdrop Blur</span>
+                                <span x-text="cfg.blur + 'px'"></span>
+                            </div>
+                            <input type="range" min="8" max="60" step="1" x-model.number="cfg.blur" @input="sync()" class="w-full accent-accent">
+                        </div>
 
-                {{-- Tint Amount Slider (0-40%) --}}
-                <div>
-                    <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                        <span>Tint Amount</span>
-                        <span x-text="Math.round(cfg.tintAlpha * 100) + '%'"></span>
+                        {{-- Glass Opacity Slider --}}
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span>Glass Frost Fill</span>
+                                <span x-text="Math.round(cfg.fillAlpha * 100) + '%'"></span>
+                            </div>
+                            <input type="range" min="0" max="0.24" step="0.005" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-accent">
+                        </div>
+
+                        {{-- Tint Amount Slider (0-40%) --}}
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span>Tint Amount</span>
+                                <span x-text="Math.round(cfg.tintAlpha * 100) + '%'"></span>
+                            </div>
+                            <input type="range" min="0" max="0.40" step="0.01" x-model.number="cfg.tintAlpha" @input="sync()" class="w-full accent-accent">
+                        </div>
                     </div>
-                    <input type="range" min="0" max="0.40" step="0.01" x-model.number="cfg.tintAlpha" @input="sync()" class="w-full accent-accent">
-                </div>
+                </details>
 
                 {{-- Light / Dark Text Switch --}}
                 <div class="flex items-center justify-between py-2 border-t border-white/15">
@@ -162,9 +189,11 @@
                     </div>
                     <div class="glass-pill p-1 flex items-center gap-1">
                         <button type="button" @click="cfg.textMode = 'light'; sync()"
+                                :aria-pressed="(cfg.textMode === 'light').toString()"
                                 :class="cfg.textMode === 'light' && 'bg-white/30 font-bold'"
                                 class="px-3 py-1 rounded-full text-xs transition">Light Text</button>
                         <button type="button" @click="cfg.textMode = 'dark'; sync()"
+                                :aria-pressed="(cfg.textMode === 'dark').toString()"
                                 :class="cfg.textMode === 'dark' && 'bg-white/30 font-bold'"
                                 class="px-3 py-1 rounded-full text-xs transition">Dark Text</button>
                     </div>
