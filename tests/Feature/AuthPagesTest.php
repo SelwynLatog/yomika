@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Genre;
 use App\Models\Setting;
 use App\Models\Title;
+use App\Support\Wallpaper;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -85,5 +86,11 @@ class AuthPagesTest extends TestCase
         Setting::setValue('registration_open', false);
 
         $this->get(route('register'))->assertSee('Registration is closed')->assertDontSee('<form', false);
+    }
+
+    public function test_sign_in_form_sits_on_the_site_wallpaper(): void
+    {
+        $this->get(route('login'))
+            ->assertSee("--auth-wallpaper: url('".Wallpaper::currentUrl()."')", false);
     }
 }

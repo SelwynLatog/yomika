@@ -6,13 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Sign In') — {{ $appSiteName ?? 'YOMIKA' }}</title>
 
+    @if ($appWallpaperUrl ?? null)
+        <link rel="preload" as="image" href="{{ $appWallpaperUrl }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <main class="auth-layout">
+    <main class="auth-layout" @if ($appWallpaperUrl ?? null) style="--auth-wallpaper: url('{{ $appWallpaperUrl }}')" @endif>
         <section class="auth-form-side">
             <a href="{{ route('home') }}" class="auth-wordmark">{{ $appSiteName ?? 'YOMIKA' }}</a>
 
@@ -29,9 +32,8 @@
             </p>
         </section>
 
-        {{-- Decorative: real covers from the catalog, or the site wallpaper when there are too few. --}}
-        <aside class="auth-art" aria-hidden="true"
-               @if ($authCovers->isEmpty() && ($appWallpaperUrl ?? null)) style="--auth-art-image: url('{{ $appWallpaperUrl }}')" @endif>
+        {{-- Decorative: real covers from the catalog, over the site wallpaper that shows when there are too few. --}}
+        <aside class="auth-art" aria-hidden="true">
             @if ($authCovers->isNotEmpty())
                 <div class="auth-wall">
                     @foreach ($authCovers->chunk(4) as $column)

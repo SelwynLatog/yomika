@@ -906,7 +906,7 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     }
 }
 
-/* ---------- Sign-in and registration: a glass form panel over a wall of catalog covers ---------- */
+/* ---------- Sign-in and registration: a glass form panel on the site wallpaper, beside a wall of catalog covers ---------- */
 .auth-layout {
     position: relative;
     display: grid;
@@ -915,7 +915,9 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     background: #12141a;
 }
 
-/* The glass sheet holding the form. Phones: it rises over the artwork band; wider: it fills the left column. */
+/* The glass sheet holding the form, on the same wallpaper as the rest of the app. The wallpaper is still,
+   so the glass is a tint over it rather than a live backdrop blur.
+   Phones: it rises over the artwork band; wider: it fills the left column. */
 .auth-form-side {
     position: relative;
     z-index: 1;
@@ -928,10 +930,9 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%),
-        rgba(12, 16, 28, 0.72);
+        linear-gradient(rgba(12, 16, 28, 0.62), rgba(12, 16, 28, 0.62)),
+        #12141a var(--auth-wallpaper, none) center / cover no-repeat;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 -20px 50px rgba(0, 0, 0, 0.35);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 .auth-wordmark {
@@ -1079,7 +1080,11 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     height: calc(clamp(150px, 26vh, 220px) + var(--radius-panel));
     overflow: hidden;
     container-type: size;
-    background: #12141a var(--auth-art-image, none) center / cover no-repeat;
+    background: #12141a var(--auth-wallpaper, none) center / cover no-repeat;
+}
+
+.auth-art:has(.auth-wall) {
+    background-image: none;
 }
 
 .auth-art::after {
