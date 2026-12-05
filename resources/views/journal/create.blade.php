@@ -5,7 +5,7 @@
 @section('content')
     <div class="max-w-2xl mx-auto" x-data="{ kind: '{{ old('kind', 'review') }}' }">
         <div class="flex items-center justify-between mb-5">
-            <h1 class="text-2xl font-extrabold">New Journal Entry</h1>
+            <h1 class="text-2xl">New Journal Entry</h1>
             <a href="{{ route('journal.index') }}" class="glass-btn text-xs">&larr; Back</a>
         </div>
 

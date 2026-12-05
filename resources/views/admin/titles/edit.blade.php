@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <h1 class="text-2xl font-extrabold truncate">Edit: {{ $title->title }}</h1>
+        <h1 class="text-2xl truncate">Edit: {{ $title->title }}</h1>
         <div class="flex gap-2">
             <a href="{{ route('catalog.show', $title->slug) }}" class="glass-btn text-xs">View Public Page</a>
             <a href="{{ route('admin.titles.index') }}" class="glass-btn text-xs">&larr; Back</a>
@@ -178,7 +178,7 @@
                     @forelse ($relatedTitles as $rel)
                         <div class="p-2.5 rounded-xl bg-white/10 flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <span class="glass-badge !text-[10px]">{{ $rel->label }}{{ $rel->is_inverse ? ' (inverse)' : '' }}</span>
+                                <span class="glass-badge !text-xs">{{ $rel->label }}{{ $rel->is_inverse ? ' (inverse)' : '' }}</span>
                                 <div class="font-semibold truncate mt-1">{{ $rel->title->title }}</div>
                             </div>
                             <form action="{{ route('admin.titles.relations.destroy', [$title, $rel->relation_id]) }}" method="POST">

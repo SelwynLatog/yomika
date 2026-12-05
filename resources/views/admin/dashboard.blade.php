@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
         <div>
             <span class="glass-badge badge-watching mb-1.5">Administration</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Control Center</h1>
+            <h1 class="text-2xl sm:text-3xl">Admin Control Center</h1>
         </div>
         <a href="{{ route('admin.titles.create') }}" class="glass-btn-primary text-xs">+ Add Catalog Title</a>
     </div>
@@ -30,7 +30,7 @@
             @forelse ($stats['recent_activity'] as $log)
                 <div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-white/10">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="glass-badge !text-[10px]">{{ $log->action }}</span>
+                        <span class="glass-badge !text-xs">{{ $log->action }}</span>
                         <span class="font-semibold">{{ $log->user ? '@' . $log->user->username : 'System' }}</span>
                         <span class="opacity-85 truncate">{{ $log->description }}</span>
                     </div>

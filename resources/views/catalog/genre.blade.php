@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <span class="glass-badge mb-2">Genre</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">{{ $genre->name }}</h1>
+            <h1 class="text-2xl sm:text-3xl">{{ $genre->name }}</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">{{ $titles->total() }} titles tagged under {{ $genre->name }}.</p>
         </div>
         <a href="{{ route('catalog.index') }}" class="glass-btn text-xs">&larr; Back to Catalog</a>

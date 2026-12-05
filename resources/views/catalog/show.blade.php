@@ -32,7 +32,7 @@
                     @endif
                 </div>
 
-                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">{{ $title->title }}</h1>
+                <h1 class="text-2xl sm:text-4xl tracking-tight">{{ $title->title }}</h1>
                 @if ($title->alternative_title)
                     <p class="text-sm opacity-75 mt-1">{{ $title->alternative_title }}</p>
                 @endif
@@ -104,7 +104,7 @@
                                                 @method('DELETE')
                                                 <button type="submit" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-rose-500/20 flex items-center justify-between">
                                                     <span class="truncate">{{ $col->name }}</span>
-                                                    <span class="text-[#22e564]">✓</span>
+                                                    <span class="text-accent-text">✓</span>
                                                 </button>
                                             </form>
                                         @else
@@ -145,7 +145,7 @@
         <div x-show="tab === 'overview'" class="space-y-6">
             <div class="glass-card p-5">
                 <h2 class="text-base font-bold mb-2">Synopsis</h2>
-                <p class="text-sm leading-relaxed opacity-90 whitespace-pre-line">{{ $title->synopsis ?: 'Not synced yet.' }}</p>
+                <p class="font-editorial opacity-90 whitespace-pre-line">{{ $title->synopsis ?: 'Not synced yet.' }}</p>
             </div>
 
             @if ($title->creators->isNotEmpty())
@@ -305,7 +305,7 @@
                                             <div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10">
                                                 <span>
                                                     <span class="font-semibold">{{ $log->metric->label() }}</span>:
-                                                    {{ $log->from_value }} &rarr; <span class="font-bold text-[#22e564]">{{ $log->to_value }}</span>
+                                                    {{ $log->from_value }} &rarr; <span class="font-bold text-accent-text">{{ $log->to_value }}</span>
                                                 </span>
                                                 <span class="opacity-70">{{ $log->logged_at?->format('M j, Y H:i') }}</span>
                                             </div>
@@ -365,7 +365,7 @@
 
                     <h3 class="text-base font-bold mt-2">{{ $review->heading }}</h3>
                     <div class="mt-2 relative">
-                        <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $review->body }}</p>
+                        <p class="font-editorial whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $review->body }}</p>
                         @if ($review->contains_spoilers)
                             <button type="button" x-show="!reveal" @click="reveal = true" class="mt-2 glass-btn text-xs">
                                 Reveal Spoiler Review

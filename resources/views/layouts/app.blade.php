@@ -37,8 +37,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{-- Non-blocking: fonts use display=swap, so don't hold first paint for the Google CSS. --}}
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"></noscript>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"></noscript>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -62,7 +62,7 @@
             <div x-data="{ open: true }" x-init="setTimeout(() => open = false, 4500)" x-show="open" x-transition
                  class="glass-strong px-4 py-3 flex items-center justify-between gap-3 pointer-events-auto text-sm font-medium">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ session('toast.type') === 'error' ? 'bg-rose-400' : (session('toast.type') === 'info' ? 'bg-cyan-300' : 'bg-[#22e564]') }}"></span>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ session('toast.type') === 'error' ? 'bg-rose-400' : (session('toast.type') === 'info' ? 'bg-cyan-300' : 'bg-accent') }}"></span>
                     <span>{{ session('toast.message') }}</span>
                 </div>
                 <button type="button" @click="open = false" class="glass-icon-btn !w-6 !h-6 !text-sm" aria-label="Close">&times;</button>
@@ -73,7 +73,7 @@
             <div x-transition class="glass-strong px-4 py-3 flex items-center justify-between gap-3 pointer-events-auto text-sm font-medium">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2.5 h-2.5 rounded-full shrink-0"
-                          :class="toast.type === 'error' ? 'bg-rose-400' : (toast.type === 'info' ? 'bg-cyan-300' : 'bg-[#22e564]')"></span>
+                          :class="toast.type === 'error' ? 'bg-rose-400' : (toast.type === 'info' ? 'bg-cyan-300' : 'bg-accent')"></span>
                     <span x-text="toast.message"></span>
                 </div>
                 <button type="button" @click="dismissToast(toast.id)" class="glass-icon-btn !w-6 !h-6 !text-sm" aria-label="Close">&times;</button>
@@ -190,7 +190,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>
                                 </svg>
                                 @if (($appUnreadCount ?? 0) > 0)
-                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#22e564] text-[#05230f] text-[10px] font-bold flex items-center justify-center shadow-sm">
+                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-ink text-xs font-bold flex items-center justify-center shadow-sm">
                                         {{ $appUnreadCount > 9 ? '9+' : $appUnreadCount }}
                                     </span>
                                 @endif
@@ -245,7 +245,7 @@
                                 <a href="{{ route('settings.edit') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Settings</a>
                                 <a href="{{ route('activity.index') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Activity</a>
                                 @if (auth()->user()->isAdmin())
-                                    <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15 text-[#22e564] font-semibold">Admin Panel</a>
+                                    <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15 text-accent-text font-semibold">Admin Panel</a>
                                 @endif
                                 <div class="border-t border-white/15 mt-1 pt-1">
                                     <form action="{{ route('logout') }}" method="POST">
@@ -437,7 +437,7 @@
 
     <script>
         window.yomikaGlass = {
-            defaults: { blur: 18, fillAlpha: 0.035, tintAlpha: 0.16, textMode: 'light', wallpaperUrl: null },
+            defaults: { blur: 18, fillAlpha: 0.035, tintAlpha: 0.3, textMode: 'light', wallpaperUrl: null },
             load() {
                 try {
                     const raw = localStorage.getItem('yomika_glass_v2');
@@ -487,6 +487,28 @@
                     document.documentElement.style.setProperty('--wallpaper', wpValue);
                 }
             }
+        };
+
+        /** Chart colours read from the theme, so charts follow the text mode like the rest of the page. */
+        window.yomikaChartTheme = function () {
+            const css = getComputedStyle(document.documentElement);
+            const token = (name) => css.getPropertyValue(name).trim();
+
+            return {
+                text: token('--text'),
+                textDim: token('--text-dim'),
+                grid: token('--glass-border'),
+                accent: token('--accent'),
+                status: {
+                    watching: token('--status-watching'),
+                    reading: token('--status-reading'),
+                    completed: token('--status-completed'),
+                    on_hold: token('--status-on-hold'),
+                    dropped: token('--status-dropped'),
+                    plan_to_watch: token('--status-plan'),
+                    plan_to_read: token('--status-plan-read'),
+                },
+            };
         };
 
         function yomikaShell() {

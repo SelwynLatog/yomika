@@ -7,7 +7,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Journal</h1>
+            <h1 class="text-2xl sm:text-3xl">Journal</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Chronological notes, full reviews, and saved moments across your reading and watching.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -85,7 +85,7 @@
                                 <a href="{{ route('catalog.show', $entry->title->slug) }}" class="text-xs underline opacity-80">{{ $entry->title->title }}</a>
                             @endif
                             <div class="mt-2">
-                                <p class="text-sm leading-relaxed whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $entry->body }}</p>
+                                <p class="font-editorial whitespace-pre-line transition" :class="!reveal && 'blur-xs select-none'">{{ $entry->body }}</p>
                                 @if ($entry->contains_spoilers)
                                     <button type="button" x-show="!reveal" @click="reveal = true" class="mt-2 glass-btn text-xs">Reveal Spoilers</button>
                                 @endif

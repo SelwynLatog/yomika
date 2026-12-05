@@ -5,7 +5,7 @@
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Catalog</h1>
+            <h1 class="text-2xl sm:text-3xl">Catalog</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Browse {{ $titles->total() }} anime &amp; manga titles across your collection and shared archive.</p>
         </div>
         @if (auth()->user()?->isAdmin())

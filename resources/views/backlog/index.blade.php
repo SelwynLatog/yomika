@@ -33,7 +33,7 @@
     }">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold">Backlog</h1>
+                <h1 class="text-2xl sm:text-3xl">Backlog</h1>
                 <p class="text-xs sm:text-sm opacity-75 mt-0.5">Queue up your next watch or read with priorities and instant random picks.</p>
             </div>
             <button type="button" @click="pickSurprise()" class="glass-btn-primary">
@@ -98,7 +98,7 @@
                                 <img src="{{ $recent->title->cover_url }}" alt="{{ $recent->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0">
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold line-clamp-2">{{ $recent->title->title }}</div>
-                                    <div class="text-[10px] opacity-75 mt-0.5">{{ $recent->priority?->label() ?? 'Normal' }}</div>
+                                    <div class="text-xs opacity-75 mt-0.5">{{ $recent->priority?->label() ?? 'Normal' }}</div>
                                 </div>
                             </a>
                         @endif
@@ -120,11 +120,11 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     @if ($entry->priority)
-                                        <span class="glass-badge {{ $entry->priority->value === 'high' ? 'badge-dropped' : ($entry->priority->value === 'medium' ? 'badge-on-hold' : 'badge-plan') }} !text-[10px]">
+                                        <span class="glass-badge {{ $entry->priority->colorClass() }} !text-xs">
                                             {{ $entry->priority->label() }} Priority
                                         </span>
                                     @endif
-                                    <span class="text-[11px] opacity-75">{{ $entry->title->format ?? $entry->title->media_type->label() }}</span>
+                                    <span class="text-xs opacity-75">{{ $entry->title->format ?? $entry->title->media_type->label() }}</span>
                                 </div>
                                 <a href="{{ route('catalog.show', $entry->title->slug) }}" class="font-bold text-sm line-clamp-2 hover:underline">
                                     {{ $entry->title->title }}
@@ -170,7 +170,7 @@
                     </p>
                     <div class="flex flex-wrap justify-center gap-1.5 mt-3">
                         <template x-for="g in surprisePick.genres" :key="g">
-                            <span class="glass-badge !text-[10px]" x-text="g"></span>
+                            <span class="glass-badge !text-xs" x-text="g"></span>
                         </template>
                     </div>
                     <div class="flex items-center justify-center gap-2.5 mt-5">

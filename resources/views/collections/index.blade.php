@@ -7,7 +7,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Collections</h1>
+            <h1 class="text-2xl sm:text-3xl">Collections</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Curate themed lists independently of your personal library status.</p>
         </div>
         <a href="{{ route('collections.create') }}" class="glass-btn-primary">+ New Collection</a>
@@ -22,7 +22,7 @@
                 <a href="{{ route('collections.show', $collection) }}" class="glass-card p-5 hover:bg-white/20 transition flex flex-col justify-between gap-4">
                     <div>
                         <div class="flex items-center justify-between gap-2">
-                            <span class="glass-badge {{ $collection->is_public ? 'badge-completed' : 'badge-plan' }} !text-[10px]">
+                            <span class="glass-badge {{ $collection->is_public ? 'badge-completed' : 'badge-plan' }} !text-xs">
                                 {{ $collection->is_public ? 'Public' : 'Private' }}
                             </span>
                             <span class="text-xs opacity-75">{{ $collection->titles_count }} titles</span>

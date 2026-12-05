@@ -9,7 +9,7 @@
                 <span class="glass-badge badge-completed">Public Collection</span>
                 <span class="text-xs opacity-80">Curated by {{ $collection->user->name }} ({{ '@' . $collection->user->username }})</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">{{ $collection->name }}</h1>
+            <h1 class="text-2xl sm:text-3xl">{{ $collection->name }}</h1>
             @if ($collection->description)
                 <p class="text-sm opacity-85 mt-2">{{ $collection->description }}</p>
             @endif

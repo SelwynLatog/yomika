@@ -14,7 +14,7 @@
     }">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold">My Library</h1>
+                <h1 class="text-2xl sm:text-3xl">My Library</h1>
                 <p class="text-xs sm:text-sm opacity-75 mt-0.5">{{ $totalCount }} cataloged stories in your collection.</p>
             </div>
             <div class="flex items-center gap-2">
@@ -117,11 +117,11 @@
                                 </a>
 
                                 <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1 pointer-events-none">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/50 text-white border border-white/25">
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-black/50 text-white border border-white/25">
                                         {{ $entry->title->format ?? $entry->title->media_type->label() }}
                                     </span>
                                     @if ($entry->rating)
-                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-[#22e564] border border-white/25">
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-black/55 text-accent-text border border-white/25">
                                             ★ {{ $entry->rating }}
                                         </span>
                                     @endif
@@ -136,8 +136,8 @@
                                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="poster-strip-title block text-xs font-bold line-clamp-2 hover:underline">
                                         {{ $entry->title->title }}
                                     </a>
-                                    <div class="flex items-center justify-between text-[11px] mt-1.5">
-                                        <span class="glass-badge !text-[10px] !py-0.5 !px-2" :class="statusColor" x-text="statusLabel"></span>
+                                    <div class="flex items-center justify-between text-xs mt-1.5">
+                                        <span class="glass-badge !text-xs !py-0.5 !px-2" :class="statusColor" x-text="statusLabel"></span>
                                         <span class="font-semibold"><span x-text="value"></span>/<span x-text="total ?? '?'"></span></span>
                                     </div>
                                     <div class="glass-progress !h-1.5 mt-1.5">
@@ -153,7 +153,7 @@
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="mt-2 text-xs sm:text-sm font-semibold line-clamp-2 hover:underline px-0.5">
                                 {{ $entry->title->title }}
                             </a>
-                            <div class="text-[11px] opacity-75 px-0.5 flex items-center justify-between gap-1 mt-0.5">
+                            <div class="text-xs opacity-75 px-0.5 flex items-center justify-between gap-1 mt-0.5">
                                 <span x-text="statusLabel"></span>
                                 <span><span x-text="unit"></span> <span x-text="value"></span>/<span x-text="total ?? '?'"></span></span>
                             </div>
@@ -194,9 +194,9 @@
                                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="font-bold text-sm sm:text-base hover:underline truncate">
                                         {{ $entry->title->title }}
                                     </a>
-                                    <span class="glass-badge !text-[11px]" :class="statusColor" x-text="statusLabel"></span>
+                                    <span class="glass-badge !text-xs" :class="statusColor" x-text="statusLabel"></span>
                                     @if ($entry->rating)
-                                        <span class="text-xs font-bold text-[#22e564]">★ {{ $entry->rating }}/10</span>
+                                        <span class="text-xs font-bold text-accent-text">★ {{ $entry->rating }}/10</span>
                                     @endif
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 mt-1 text-xs opacity-75">

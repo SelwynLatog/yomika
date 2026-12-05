@@ -3,7 +3,7 @@
 @section('title', 'Admin Creators')
 
 @section('content')
-    <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">Studios, Authors &amp; Artists</h1>
+    <h1 class="text-2xl sm:text-3xl mb-4">Studios, Authors &amp; Artists</h1>
     @include('admin._nav')
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

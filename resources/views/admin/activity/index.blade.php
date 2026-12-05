@@ -3,7 +3,7 @@
 @section('title', 'Admin Activity Log')
 
 @section('content')
-    <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">Platform Activity Log</h1>
+    <h1 class="text-2xl sm:text-3xl mb-4">Platform Activity Log</h1>
     @include('admin._nav')
 
     <form action="{{ route('admin.activity.index') }}" method="GET" class="glass-card p-4 mb-6 flex flex-wrap gap-3">
@@ -16,7 +16,7 @@
         @foreach ($logs as $log)
             <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="glass-badge !text-[10px] shrink-0">{{ $log->action }}</span>
+                    <span class="glass-badge !text-xs shrink-0">{{ $log->action }}</span>
                     <span class="font-semibold shrink-0">{{ $log->user ? '@' . $log->user->username : 'System' }}</span>
                     <span class="opacity-85 truncate">{{ $log->description }}</span>
                 </div>

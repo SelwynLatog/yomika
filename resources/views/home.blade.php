@@ -20,7 +20,7 @@
                         @endif
                     </div>
 
-                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                    <h1 class="text-2xl sm:text-4xl tracking-tight leading-tight">
                         {{ $heroTitle->title }}
                     </h1>
 
@@ -96,7 +96,7 @@
                                         {{ $entry->title->title }}
                                     </a>
                                     <div class="flex items-center gap-2 mt-1">
-                                        <x-status-badge :status="$entry->status" class="!text-[10px] !py-0.5 !px-2" />
+                                        <x-status-badge :status="$entry->status" class="!text-xs !py-0.5 !px-2" />
                                         <span class="text-xs opacity-80">{{ $m->singularLabel() }} {{ $v }}/{{ $t ?? '?' }}</span>
                                     </div>
                                     <x-progress-bar :value="$v" :total="$t" :percent="$entry->progressPercent($m)" class="mt-2" />
@@ -205,7 +205,7 @@
                             <span class="font-semibold">{{ '@' . $review->user->username }}</span>
                             <div class="flex items-center gap-2">
                                 @if ($review->rating)
-                                    <span class="font-bold text-[#22e564]">★ {{ $review->rating }}/10</span>
+                                    <span class="font-bold text-accent-text">★ {{ $review->rating }}/10</span>
                                 @endif
                                 <span>{{ $review->entry_date?->format('M j, Y') }}</span>
                             </div>

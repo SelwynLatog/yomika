@@ -7,7 +7,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Progress History</h1>
+            <h1 class="text-2xl sm:text-3xl">Progress History</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Every episode, chapter, and volume milestone logged across your library.</p>
         </div>
     </div>
@@ -32,8 +32,8 @@
                                 <span class="font-bold text-sm">Library Entry #{{ $log->library_entry_id }}</span>
                             @endif
                             <div class="text-xs opacity-80 mt-0.5">
-                                <span class="glass-badge !text-[10px] mr-1">{{ $log->metric->label() }}</span>
-                                {{ $log->from_value }} &rarr; <span class="font-bold text-[#22e564]">{{ $log->to_value }}</span>
+                                <span class="glass-badge !text-xs mr-1">{{ $log->metric->label() }}</span>
+                                {{ $log->from_value }} &rarr; <span class="font-bold text-accent-text">{{ $log->to_value }}</span>
                             </div>
                         </div>
                     </div>

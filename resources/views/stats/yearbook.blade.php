@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <span class="glass-badge badge-watching mb-2">Annual Story Recap</span>
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight">{{ $recap['year'] }} in Stories</h1>
+            <h1 class="text-3xl sm:text-4xl tracking-tight">{{ $recap['year'] }} in Stories</h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -39,7 +39,7 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                     @foreach ($recap['top_posters'] as $index => $entry)
                         <div class="relative">
-                            <span class="absolute -top-2 -left-2 z-20 w-7 h-7 rounded-full bg-[#22e564] text-[#05230f] font-black text-xs flex items-center justify-center shadow-sm">
+                            <span class="absolute -top-2 -left-2 z-20 w-7 h-7 rounded-full bg-accent text-accent-ink font-black text-xs flex items-center justify-center shadow-sm">
                                 #{{ $index + 1 }}
                             </span>
                             <x-poster-card :title="$entry->title" :entry="$entry" :showQuickAdd="false" />
@@ -115,6 +115,11 @@
     document.addEventListener('DOMContentLoaded', function () {
         const months = @json($recap['monthly_series']);
         const ratings = @json($recap['rating_distribution']);
+        const theme = window.yomikaChartTheme();
+        const scales = {
+            x: { ticks: { color: theme.textDim }, grid: { color: theme.grid } },
+            y: { beginAtZero: true, ticks: { color: theme.textDim, precision: 0 }, grid: { color: theme.grid } }
+        };
 
         const mCtx = document.getElementById('yearbookMonthlyChart');
         if (mCtx && window.Chart) {
@@ -125,8 +130,8 @@
                     datasets: [{
                         label: 'Completions',
                         data: months.map(m => m.completions),
-                        borderColor: '#22e564',
-                        backgroundColor: 'rgba(34, 229, 100, 0.22)',
+                        borderColor: theme.accent,
+                        backgroundColor: theme.accent + '38',
                         fill: true,
                         tension: 0.35
                     }]
@@ -135,10 +140,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#ffffff' }, grid: { color: 'rgba(255,255,255,0.08)' } },
-                        y: { beginAtZero: true, ticks: { color: '#ffffff', precision: 0 }, grid: { color: 'rgba(255,255,255,0.08)' } }
-                    }
+                    scales
                 }
             });
         }
@@ -152,7 +154,7 @@
                     datasets: [{
                         label: 'Titles',
                         data: Object.values(ratings),
-                        backgroundColor: 'rgba(167, 139, 250, 0.72)',
+                        backgroundColor: theme.status.reading,
                         borderRadius: 6
                     }]
                 },
@@ -160,10 +162,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#ffffff' }, grid: { color: 'rgba(255,255,255,0.08)' } },
-                        y: { beginAtZero: true, ticks: { color: '#ffffff', precision: 0 }, grid: { color: 'rgba(255,255,255,0.08)' } }
-                    }
+                    scales
                 }
             });
         }

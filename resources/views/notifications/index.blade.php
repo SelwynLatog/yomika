@@ -7,7 +7,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Notifications</h1>
+            <h1 class="text-2xl sm:text-3xl">Notifications</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Completion alerts, report updates, and system announcements.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -27,13 +27,13 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             @if (! $notification->read_at)
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#22e564] shrink-0"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>
                             @endif
                             <h2 class="font-bold text-sm">{{ $notification->data['title'] ?? 'Notification' }}</h2>
-                            <span class="glass-badge !text-[10px]">{{ ucfirst($notification->data['category'] ?? 'general') }}</span>
+                            <span class="glass-badge !text-xs">{{ ucfirst($notification->data['category'] ?? 'general') }}</span>
                         </div>
                         <p class="text-xs sm:text-sm opacity-85 mt-1">{{ $notification->data['message'] ?? '' }}</p>
-                        <div class="text-[11px] opacity-65 mt-1">{{ $notification->created_at?->diffForHumans() }}</div>
+                        <div class="text-xs opacity-65 mt-1">{{ $notification->created_at?->diffForHumans() }}</div>
                     </div>
                     <div class="flex items-center gap-2">
                         @if (! empty($notification->data['action_url']))

@@ -17,6 +17,14 @@ enum PriorityLevel: string
         };
     }
 
+    /**
+     * Priority is drawn in neutral glass of rising weight, so it never reads as a library status colour.
+     */
+    public function colorClass(): string
+    {
+        return 'badge-priority-'.$this->value;
+    }
+
     public static function values(): array
     {
         return array_column(self::cases(), 'value');

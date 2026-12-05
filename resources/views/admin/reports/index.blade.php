@@ -3,7 +3,7 @@
 @section('title', 'Admin Reports')
 
 @section('content')
-    <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">Moderation Queue</h1>
+    <h1 class="text-2xl sm:text-3xl mb-4">Moderation Queue</h1>
     @include('admin._nav')
 
     @php

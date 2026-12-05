@@ -13,7 +13,7 @@
     }">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold">Physical Manga Shelf</h1>
+                <h1 class="text-2xl sm:text-3xl">Physical Manga Shelf</h1>
                 <p class="text-xs sm:text-sm opacity-75 mt-0.5">Track owned volumes, missing gaps, editions, purchase spend, and loans.</p>
             </div>
             <button type="button" @click="addOpen = true" class="glass-btn-primary">+ Add Volume</button>
@@ -90,7 +90,7 @@
                                 <div class="p-3 rounded-2xl bg-white/10 border border-white/20 flex flex-col justify-between text-xs">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="font-extrabold text-sm">Vol. {{ $vol->volume_number }}</span>
-                                        <span class="glass-badge !text-[10px] {{ $vol->loan_status->value === 'lent' ? 'badge-on-hold' : ($vol->loan_status->value === 'borrowed' ? 'badge-reading' : 'badge-completed') }}">
+                                        <span class="glass-badge !text-xs {{ $vol->loan_status->value === 'lent' ? 'badge-on-hold' : ($vol->loan_status->value === 'borrowed' ? 'badge-reading' : 'badge-completed') }}">
                                             {{ $vol->loan_status->label() }}
                                         </span>
                                     </div>

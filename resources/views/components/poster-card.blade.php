@@ -22,16 +22,16 @@
 
         {{-- Top Badges (no backdrop-filter for grid smoothness) --}}
         <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1 pointer-events-none">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-black/45 text-white border border-white/25">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide bg-black/45 text-white border border-white/25">
                 {{ $title->format ?? $title->media_type->label() }}
             </span>
 
             @if ($entry && $entry->rating)
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-[#22e564] border border-white/25">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-black/55 text-accent-text border border-white/25">
                     ★ {{ $entry->rating }}
                 </span>
             @elseif (isset($title->library_entries_avg_rating) && $title->library_entries_avg_rating)
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/55 text-amber-300 border border-white/25">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-black/55 text-amber-300 border border-white/25">
                     ★ {{ number_format((float) $title->library_entries_avg_rating, 1) }}
                 </span>
             @endif
@@ -48,8 +48,8 @@
             </a>
 
             @if ($entry)
-                <div class="mt-1.5 flex items-center justify-between gap-1.5 text-[11px] opacity-90">
-                    <x-status-badge :status="$entry->status" class="!text-[10px] !py-0.5 !px-2" />
+                <div class="mt-1.5 flex items-center justify-between gap-1.5 text-xs opacity-90">
+                    <x-status-badge :status="$entry->status" class="!text-xs !py-0.5 !px-2" />
                     <span class="font-semibold">
                         {{ $metric->singularLabel() }} {{ $progressVal }}/{{ $progressTotal ?? '?' }}
                     </span>
@@ -60,11 +60,11 @@
             @elseif ($showQuickAdd && auth()->check())
                 <button type="button"
                         @click.prevent="$dispatch('open-quick-add', { titleId: {{ $title->id }}, titleName: @js($title->title), mediaType: '{{ $title->media_type->value }}' })"
-                        class="mt-2 w-full glass-btn-primary !py-1.5 !text-[11px]">
+                        class="mt-2 w-full glass-btn-primary !py-1.5 !text-xs">
                     + Add to Library
                 </button>
             @elseif (! auth()->check())
-                <a href="{{ route('catalog.show', $title->slug) }}" class="mt-2 block text-center glass-btn !py-1 !text-[11px]">
+                <a href="{{ route('catalog.show', $title->slug) }}" class="mt-2 block text-center glass-btn !py-1 !text-xs">
                     View Details
                 </a>
             @endif
@@ -74,7 +74,7 @@
     <a href="{{ route('catalog.show', $title->slug) }}" class="mt-2 text-xs sm:text-sm font-semibold leading-tight line-clamp-2 hover:underline px-0.5">
         {{ $title->title }}
     </a>
-    <div class="text-[11px] opacity-75 px-0.5 mt-0.5 flex items-center justify-between gap-2">
+    <div class="text-xs opacity-75 px-0.5 mt-0.5 flex items-center justify-between gap-2">
         <span>{{ $title->release_year ?? 'TBA' }}</span>
         @if ($entry)
             <span class="truncate">{{ $entry->status->label() }}</span>

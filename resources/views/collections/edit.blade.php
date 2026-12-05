@@ -5,7 +5,7 @@
 @section('content')
     <div class="max-w-xl mx-auto">
         <div class="flex items-center justify-between mb-5">
-            <h1 class="text-2xl font-extrabold">Edit Collection</h1>
+            <h1 class="text-2xl">Edit Collection</h1>
             <a href="{{ route('collections.show', $collection) }}" class="glass-btn text-xs">&larr; Back</a>
         </div>
 

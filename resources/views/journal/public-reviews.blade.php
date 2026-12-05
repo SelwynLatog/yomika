@@ -9,7 +9,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Community Reviews</h1>
+            <h1 class="text-2xl sm:text-3xl">Community Reviews</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Public anime &amp; manga reviews shared across YOMIKA.</p>
         </div>
         <form action="{{ route('reviews.public') }}" method="GET" class="flex items-center gap-2">
@@ -57,7 +57,7 @@
                             @if ($review->title)
                                 <a href="{{ route('catalog.show', $review->title->slug) }}" class="text-xs underline opacity-80">{{ $review->title->title }}</a>
                             @endif
-                            <p class="text-sm leading-relaxed whitespace-pre-line mt-2 transition" :class="!reveal && 'blur-xs select-none'">{{ $review->body }}</p>
+                            <p class="font-editorial whitespace-pre-line mt-2 transition" :class="!reveal && 'blur-xs select-none'">{{ $review->body }}</p>
                             @if ($review->contains_spoilers)
                                 <button type="button" x-show="!reveal" @click="reveal = true" class="mt-2 glass-btn text-xs">Reveal Spoilers</button>
                             @endif

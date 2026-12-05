@@ -3,7 +3,7 @@
 @section('title', 'Admin Users')
 
 @section('content')
-    <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">User Management</h1>
+    <h1 class="text-2xl sm:text-3xl mb-4">User Management</h1>
     @include('admin._nav')
 
     <form action="{{ route('admin.users.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 flex flex-wrap gap-3">
@@ -34,10 +34,10 @@
                             <span class="font-bold text-sm truncate">{{ $u->name }}</span>
                             <span class="text-xs opacity-75">{{ '@' . $u->username }}</span>
                             @if ($u->isPrimaryAdmin())
-                                <span class="glass-badge badge-completed !text-[10px]">Primary Admin</span>
+                                <span class="glass-badge badge-completed !text-xs">Primary Admin</span>
                             @endif
                             @if ($u->is_suspended)
-                                <span class="glass-badge badge-dropped !text-[10px]">Suspended</span>
+                                <span class="glass-badge badge-dropped !text-xs">Suspended</span>
                             @endif
                         </div>
                         <div class="text-xs opacity-75 truncate">
@@ -61,7 +61,7 @@
 
                         <form action="{{ route('admin.users.suspend', $u) }}" method="POST">
                             @csrf
-                            <button type="submit" class="glass-btn !py-1 !px-3 text-xs {{ $u->is_suspended ? 'text-[#22e564]' : 'text-amber-200' }}">
+                            <button type="submit" class="glass-btn !py-1 !px-3 text-xs {{ $u->is_suspended ? 'text-accent-text' : 'text-amber-200' }}">
                                 {{ $u->is_suspended ? 'Unsuspend' : 'Suspend' }}
                             </button>
                         </form>

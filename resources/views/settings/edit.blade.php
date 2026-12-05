@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="max-w-3xl mx-auto" x-data="urlTab('{{ $tab }}')">
-        <h1 class="text-2xl sm:text-3xl font-extrabold mb-2">Settings</h1>
+        <h1 class="text-2xl sm:text-3xl mb-2">Settings</h1>
         <p class="text-xs sm:text-sm opacity-75 mb-5">Manage your account, notification preferences, and Liquid Glass appearance.</p>
 
         {{-- Reference-2 Style Underline Tabs --}}
@@ -133,7 +133,7 @@
                         <span>Backdrop Blur</span>
                         <span x-text="cfg.blur + 'px'"></span>
                     </div>
-                    <input type="range" min="8" max="60" step="1" x-model.number="cfg.blur" @input="sync()" class="w-full accent-[#22e564]">
+                    <input type="range" min="8" max="60" step="1" x-model.number="cfg.blur" @input="sync()" class="w-full accent-accent">
                 </div>
 
                 {{-- Glass Opacity Slider --}}
@@ -142,7 +142,7 @@
                         <span>Glass Frost Fill</span>
                         <span x-text="Math.round(cfg.fillAlpha * 100) + '%'"></span>
                     </div>
-                    <input type="range" min="0" max="0.24" step="0.005" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-[#22e564]">
+                    <input type="range" min="0" max="0.24" step="0.005" x-model.number="cfg.fillAlpha" @input="sync()" class="w-full accent-accent">
                 </div>
 
                 {{-- Tint Amount Slider (0-40%) --}}
@@ -151,7 +151,7 @@
                         <span>Tint Amount</span>
                         <span x-text="Math.round(cfg.tintAlpha * 100) + '%'"></span>
                     </div>
-                    <input type="range" min="0" max="0.40" step="0.01" x-model.number="cfg.tintAlpha" @input="sync()" class="w-full accent-[#22e564]">
+                    <input type="range" min="0" max="0.40" step="0.01" x-model.number="cfg.tintAlpha" @input="sync()" class="w-full accent-accent">
                 </div>
 
                 {{-- Light / Dark Text Switch --}}
@@ -180,9 +180,9 @@
                                 <button type="button"
                                         @click="cfg.wallpaperUrl = @js($wp['url']); sync()"
                                         class="rounded-2xl overflow-hidden border-2 transition text-left"
-                                        :class="(cfg.wallpaperUrl || window.__yomikaServerWallpaper) === @js($wp['url']) ? 'border-[#22e564]' : 'border-white/25 opacity-85 hover:opacity-100'">
+                                        :class="(cfg.wallpaperUrl || window.__yomikaServerWallpaper) === @js($wp['url']) ? 'border-accent' : 'border-white/25 opacity-85 hover:opacity-100'">
                                     <img src="{{ $wp['url'] }}" alt="{{ $wp['filename'] }}" class="w-full h-24 object-cover">
-                                    <div class="px-2.5 py-1.5 text-[11px] font-semibold truncate bg-black/35 text-white">{{ $wp['filename'] }}</div>
+                                    <div class="px-2.5 py-1.5 text-xs font-semibold truncate bg-black/35 text-white">{{ $wp['filename'] }}</div>
                                 </button>
                             @endforeach
                         </div>

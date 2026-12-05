@@ -12,6 +12,13 @@
     --radius-card: 20px;
 }
 
+/* Theme colours as utilities (text-accent-text, bg-accent, ...): they follow the text mode at runtime. */
+@theme inline {
+    --color-accent: var(--accent);
+    --color-accent-text: var(--accent-text);
+    --color-accent-ink: var(--accent-ink);
+}
+
 /* Tailwind v3 -> v4 compatibility: the views were written against v3 defaults. */
 @layer base {
     /* v3 default border colour was gray-200; v4 uses currentColor. */

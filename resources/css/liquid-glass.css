@@ -5,14 +5,14 @@
 
 :root {
     --font-header: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-    --font-subheader: "Playfair Display", Georgia, "Times New Roman", serif;
     --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-ui: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     --glass-blur: 18px;
     --glass-saturate: 165%;
     --glass-fill-alpha: 0.035;
     --glass-tint-rgb: 8, 12, 22;
-    --glass-tint-alpha: 0.16;
+    --glass-tint-alpha: 0.3;
     --glass-border: rgba(255, 255, 255, 0.24);
     --glass-highlight: rgba(255, 255, 255, 0.38);
     --glass-bottom-edge: rgba(255, 255, 255, 0.08);
@@ -31,6 +31,7 @@
     --accent: #22e564;
     --accent-hover: #38f276;
     --accent-ink: #05230f;
+    --accent-text: #4ade80;
 
     --status-watching: #22d3ee;
     --status-reading: #a78bfa;
@@ -38,6 +39,7 @@
     --status-on-hold: #fbbf24;
     --status-dropped: #fb7185;
     --status-plan: #60a5fa;
+    --status-plan-read: #94a3b8;
 
     --danger: #fda4af;
 
@@ -52,6 +54,7 @@ html[data-text-mode="dark"] {
     --glass-highlight: rgba(255, 255, 255, 0.62);
     --glass-bottom-edge: rgba(15, 23, 42, 0.10);
     --danger: #be123c;
+    --accent-text: #15803d;
 }
 
 *,
@@ -67,21 +70,21 @@ html[data-text-mode="dark"] {
 html {
     min-height: 100%;
     margin: 0;
-    font-size: 18px;
 }
 
 body {
     min-height: 100%;
     margin: 0;
     color: var(--text);
-    font-family: var(--font-body);
-    font-size: 1.05rem;
-    line-height: 1.62;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-shadow: var(--text-shadow);
 }
 
-/* Cinematography Typography Hierarchy */
+/* Typography: a display serif for page titles, the system sans for interface and data,
+   and the editorial serif only for long-form reading (synopses, reviews, journal bodies). */
 h1,
 .font-display {
     font-family: var(--font-header);
@@ -91,39 +94,21 @@ h1,
 }
 
 h1 {
-    font-size: clamp(2.35rem, 3.6vw, 3.5rem);
+    font-size: clamp(2rem, 3.6vw, 3rem);
 }
 
 h2,
 h3,
-h4,
-.font-subheader {
-    font-family: var(--font-subheader);
+h4 {
     font-weight: 600;
     letter-spacing: -0.01em;
-    line-height: 1.24;
+    line-height: 1.3;
 }
 
-h2 {
-    font-size: clamp(1.38rem, 2vw, 1.85rem);
-}
-
-h3 {
-    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
-}
-
-p,
 .font-editorial {
     font-family: var(--font-body);
     font-size: 1.05rem;
     line-height: 1.66;
-}
-
-input,
-select,
-textarea,
-button {
-    font-family: var(--font-body);
 }
 
 /* Cross-document page transitions live in app.css (@view-transition cannot sit inside a cascade layer). */
@@ -151,13 +136,13 @@ html.has-wallpaper .wallpaper-stage {
     display: none;
 }
 
+/* Without a wallpaper: a dark, low-key gradient so the default light text keeps its contrast. */
 html:not(.has-wallpaper) .wallpaper-stage {
     background:
-        radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 82% 18%, rgba(196, 181, 253, 0.82) 0%, transparent 48%),
-        radial-gradient(circle at 74% 82%, rgba(251, 182, 206, 0.72) 0%, transparent 50%),
-        radial-gradient(circle at 22% 84%, rgba(110, 231, 183, 0.65) 0%, transparent 46%),
-        linear-gradient(135deg, #7dd3fc 0%, #a5b4fc 48%, #f0abfc 100%);
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.26) 0%, transparent 48%),
+        radial-gradient(circle at 74% 82%, rgba(236, 72, 153, 0.18) 0%, transparent 50%),
+        linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #2a1436 100%);
 }
 
 .wallpaper-layer {
@@ -627,8 +612,7 @@ html[data-text-mode="dark"] :where(a, button, summary, [role="button"], [tabinde
 .glass-tab {
     position: relative;
     padding: 0.65rem 0.15rem;
-    font-family: var(--font-subheader);
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-dim);
     white-space: nowrap;
@@ -750,6 +734,11 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 .badge-on-hold { background: rgba(251, 191, 36, 0.22); border-color: rgba(251, 191, 36, 0.58); }
 .badge-dropped { background: rgba(251, 113, 133, 0.24); border-color: rgba(251, 113, 133, 0.58); }
 .badge-plan { background: rgba(96, 165, 250, 0.22); border-color: rgba(96, 165, 250, 0.55); }
+
+/* Priority is neutral, rising in weight, so it never competes with status colours. */
+.badge-priority-low { background: transparent; border-style: dashed; }
+.badge-priority-medium { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.badge-priority-high { background: color-mix(in srgb, var(--text) 28%, transparent); font-weight: 700; }
 
 /* ---------- Poster Cards (NEVER covered by blur; only hover strip blurs) ---------- */
 .poster-card {

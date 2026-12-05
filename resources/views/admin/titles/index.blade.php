@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <h1 class="text-2xl sm:text-3xl font-extrabold">Catalog Titles</h1>
+        <h1 class="text-2xl sm:text-3xl">Catalog Titles</h1>
         <a href="{{ route('admin.titles.create') }}" class="glass-btn-primary text-xs">+ Add Title</a>
     </div>
     @include('admin._nav')

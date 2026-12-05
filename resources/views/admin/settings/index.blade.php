@@ -3,7 +3,7 @@
 @section('title', 'Admin Settings')
 
 @section('content')
-    <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">System Settings &amp; Announcements</h1>
+    <h1 class="text-2xl sm:text-3xl mb-4">System Settings &amp; Announcements</h1>
     @include('admin._nav')
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

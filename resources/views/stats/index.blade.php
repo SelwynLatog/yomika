@@ -7,7 +7,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Stats</h1>
+            <h1 class="text-2xl sm:text-3xl">Stats</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Your viewing &amp; reading overview, genre tastes, and monthly activity.</p>
         </div>
     </div>
@@ -58,7 +58,7 @@
                             <div class="flex items-center gap-3">
                                 <span>{{ $genre['count'] }} titles</span>
                                 @if ($genre['avg_rating'])
-                                    <span class="text-[#22e564] font-bold">★ {{ $genre['avg_rating'] }}</span>
+                                    <span class="text-accent-text font-bold">★ {{ $genre['avg_rating'] }}</span>
                                 @endif
                             </div>
                         </div>
@@ -97,7 +97,7 @@
                             <div class="opacity-75 mt-0.5">{{ $entry->completed_on?->format('M j, Y') }}</div>
                         </div>
                         @if ($entry->rating)
-                            <span class="font-bold text-[#22e564]">★ {{ $entry->rating }}</span>
+                            <span class="font-bold text-accent-text">★ {{ $entry->rating }}</span>
                         @endif
                     </a>
                 @endforeach
@@ -111,7 +111,9 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const monthly = @json($stats['monthly_activity']);
-        const breakdown = @json(array_values($stats['status_breakdown']));
+        const breakdown = @json($stats['status_breakdown']);
+        const theme = window.yomikaChartTheme();
+        const ticks = { color: theme.textDim, precision: 0 };
 
         const ctx1 = document.getElementById('monthlyActivityChart');
         if (ctx1 && window.Chart) {
@@ -120,27 +122,18 @@
                 data: {
                     labels: monthly.map(m => m.label),
                     datasets: [
-                        {
-                            label: 'Completions',
-                            data: monthly.map(m => m.completions),
-                            backgroundColor: 'rgba(34, 229, 100, 0.72)',
-                            borderRadius: 8
-                        },
-                        {
-                            label: 'Progress Logs',
-                            data: monthly.map(m => m.logs),
-                            backgroundColor: 'rgba(34, 211, 238, 0.55)',
-                            borderRadius: 8
-                        }
+                        { label: 'Completions', data: monthly.map(m => m.completions), backgroundColor: theme.status.completed, borderRadius: 8, yAxisID: 'y' },
+                        { label: 'Progress Logs', data: monthly.map(m => m.logs), type: 'line', borderColor: theme.status.watching, backgroundColor: theme.status.watching, tension: 0.35, yAxisID: 'logs' }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#ffffff' } } },
+                    plugins: { legend: { labels: { color: theme.text } } },
                     scales: {
-                        x: { ticks: { color: 'rgba(255,255,255,0.8)' }, grid: { color: 'rgba(255,255,255,0.08)' } },
-                        y: { beginAtZero: true, ticks: { color: 'rgba(255,255,255,0.8)', precision: 0 }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                        x: { ticks: { color: theme.textDim }, grid: { color: theme.grid } },
+                        y: { beginAtZero: true, ticks, grid: { color: theme.grid }, title: { display: true, text: 'Completions', color: theme.textDim } },
+                        logs: { position: 'right', beginAtZero: true, ticks, grid: { display: false }, title: { display: true, text: 'Logs', color: theme.textDim } }
                     }
                 }
             });
@@ -148,13 +141,14 @@
 
         const ctx2 = document.getElementById('statusBreakdownChart');
         if (ctx2 && window.Chart) {
+            const statuses = Object.keys(breakdown);
             new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: breakdown.map(b => b.label),
+                    labels: statuses.map(s => breakdown[s].label),
                     datasets: [{
-                        data: breakdown.map(b => b.count),
-                        backgroundColor: ['#22d3ee', '#a78bfa', '#22e564', '#fbbf24', '#fb7185', '#60a5fa', '#94a3b8'],
+                        data: statuses.map(s => breakdown[s].count),
+                        backgroundColor: statuses.map(s => theme.status[s]),
                         borderWidth: 0
                     }]
                 },

@@ -8,7 +8,7 @@
             <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white/45 shadow-lg">
             <div>
                 <div class="flex items-center gap-2">
-                    <h1 class="text-2xl font-extrabold">{{ $user->name }}</h1>
+                    <h1 class="text-2xl">{{ $user->name }}</h1>
                     <span class="glass-badge">{{ $user->role->label() }}</span>
                 </div>
                 <div class="text-xs opacity-75">{{ '@' . $user->username }} &middot; Joined {{ $user->created_at?->format('M Y') }}</div>
@@ -60,7 +60,7 @@
                     @forelse ($recentActivity as $act)
                         <div class="py-1.5 border-b border-white/10">
                             <div>{{ $act->description }}</div>
-                            <div class="opacity-65 text-[11px]">{{ $act->created_at?->diffForHumans() }}</div>
+                            <div class="opacity-65 text-xs">{{ $act->created_at?->diffForHumans() }}</div>
                         </div>
                     @empty
                         <p class="opacity-75">No recent activity.</p>
