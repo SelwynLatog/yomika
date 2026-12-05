@@ -3,13 +3,14 @@
 @section('title', 'Notifications')
 
 @section('content')
+    <x-section-nav section="inbox" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold">Notifications</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Completion alerts, report updates, and system announcements.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('activity.index') }}" class="glass-btn text-xs">Personal Activity</a>
             <form action="{{ route('notifications.readAll') }}" method="POST">
                 @csrf
                 <button type="submit" class="glass-btn-primary text-xs">Mark All Read</button>

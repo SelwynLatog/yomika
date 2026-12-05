@@ -3,6 +3,10 @@
 @section('title', 'Community Reviews')
 
 @section('content')
+    @auth
+        <x-section-nav section="journal" />
+    @endauth
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold">Community Reviews</h1>

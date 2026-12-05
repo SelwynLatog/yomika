@@ -3,6 +3,8 @@
 @section('title', 'Yearbook ' . $recap['year'])
 
 @section('content')
+    <x-section-nav section="stats" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <span class="glass-badge badge-watching mb-2">Annual Story Recap</span>

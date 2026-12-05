@@ -3,12 +3,13 @@
 @section('title', 'Progress History')
 
 @section('content')
+    <x-section-nav section="library" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold">Progress History</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Every episode, chapter, and volume milestone logged across your library.</p>
         </div>
-        <a href="{{ route('library.index') }}" class="glass-btn text-xs">&larr; Back to Library</a>
     </div>
 
     @if ($logs->isEmpty())

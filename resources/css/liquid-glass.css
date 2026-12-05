@@ -297,11 +297,6 @@ html[data-text-mode="dark"] .continue-pill {
     position: relative;
 }
 
-/* The old Chromium SVG "refraction lens" (backdrop-filter: url(#lens), feTurbulence +
-   feDisplacementMap) was removed: it re-ran an SVG filter over the Continue pill every
-   scroll frame and is among the most expensive things a page can ask the GPU/CPU to do.
-   .glass-lens is kept as a harmless no-op class so existing markup still works. */
-
 /* ---------- Controls: Inputs, Buttons, Tabs, Toggles ---------- */
 .glass-input {
     width: 100%;
@@ -806,53 +801,26 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     }
 }
 
-/* ---------- Navigation Pill Rail ---------- */
-.nav-rail-item {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 999px;
-    color: var(--text-dim);
-    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
-}
-
-.nav-rail-item:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.16);
-    transform: scale(1.06);
-}
-
-.nav-rail-item.is-active {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.nav-tooltip {
-    position: absolute;
-    left: calc(100% + 12px);
-    top: 50%;
-    transform: translateY(-50%) translateX(-4px);
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    background: rgba(12, 16, 28, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    color: #ffffff;
-    font-size: 0.78rem;
+/* ---------- Section Sub-navigation ---------- */
+.section-link {
+    padding: 0.3rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    font-size: 0.8rem;
     font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 150ms ease, transform 150ms ease;
-    z-index: 60;
+    color: var(--text-dim);
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
-.nav-rail-item:hover .nav-tooltip {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0);
+.section-link:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.section-link[aria-current="page"] {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.2);
+    border-color: var(--glass-border);
 }
 
 /* ---------- Accessibility & Browser Fallbacks ---------- */

@@ -1,14 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Activity History')
+@section('title', 'Activity')
 
 @section('content')
+    <x-section-nav section="inbox" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Activity History</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold">Activity</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Your recent library, progress, collection, and account actions.</p>
         </div>
-        <a href="{{ route('notifications.index') }}" class="glass-btn text-xs">Notifications</a>
     </div>
 
     @if ($logs->isEmpty())

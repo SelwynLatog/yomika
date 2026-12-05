@@ -3,6 +3,8 @@
 @section('title', 'Backlog')
 
 @section('content')
+    <x-section-nav section="library" />
+
     <div x-data="{
         surpriseOpen: false,
         surpriseLoading: false,

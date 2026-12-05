@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Discover')
+@section('title', 'Home')
 
 @section('content')
     {{-- Hero Card (visionOS music-app inspired layout) --}}

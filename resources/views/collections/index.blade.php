@@ -3,6 +3,8 @@
 @section('title', 'Collections')
 
 @section('content')
+    <x-section-nav section="library" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold">Collections</h1>

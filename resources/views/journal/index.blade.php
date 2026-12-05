@@ -1,15 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Journal & Reviews')
+@section('title', 'Journal')
 
 @section('content')
+    <x-section-nav section="journal" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Journal &amp; Reviews</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold">Journal</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Chronological notes, full reviews, and saved moments across your reading and watching.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('reviews.public') }}" class="glass-btn text-xs">Community Reviews</a>
             <a href="{{ route('journal.create') }}" class="glass-btn-primary text-xs">+ New Entry</a>
         </div>
     </div>

@@ -81,56 +81,26 @@
     </div>
 
     {{-- Main Shell Container --}}
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-4 sm:pt-6 flex items-start gap-4 lg:gap-5">
-
-        {{-- Floating Vertical Pill Nav (Desktop Left Rail, visionOS style) --}}
-        @php
-            $navItems = [
-                ['route' => 'home', 'match' => 'home', 'label' => 'Home', 'auth' => false, 'icon' => 'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z'],
-                ['route' => 'library.index', 'match' => 'library.*', 'label' => 'Library', 'auth' => true, 'icon' => 'M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-13zM8 8v8M12 8v8M16 8v8'],
-                ['route' => 'catalog.index', 'match' => 'catalog.*|genres.*|creators.*', 'label' => 'Catalog', 'auth' => false, 'icon' => 'M4 6h16M4 12h16M4 18h10'],
-                ['route' => 'collections.index', 'match' => 'collections.*', 'label' => 'Collections', 'auth' => true, 'icon' => 'M4 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z'],
-                ['route' => 'journal.index', 'match' => 'journal.*|reviews.*', 'label' => 'Journal', 'auth' => true, 'icon' => 'M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zm2 5h6m-6 4h6m-6 4h4'],
-                ['route' => 'backlog.index', 'match' => 'backlog.*', 'label' => 'Backlog', 'auth' => true, 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-                ['route' => 'shelf.index', 'match' => 'shelf.*', 'label' => 'Shelf', 'auth' => true, 'icon' => 'M5 4h4v16H5V4zm5 0h4v16h-4V4zm5 2l4 1-3 13-4-1 3-13z'],
-                ['route' => 'stats.index', 'match' => 'stats.*|yearbook.*', 'label' => 'Stats', 'auth' => true, 'icon' => 'M5 19V11m5 8V6m5 13v-5m4 5V9'],
-                ['route' => 'notifications.index', 'match' => 'notifications.*|activity.*', 'label' => 'Notifications', 'auth' => true, 'icon' => 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0'],
+    @php
+        $navItems = auth()->check()
+            ? [
+                ['route' => 'home', 'match' => ['home'], 'label' => 'Home', 'icon' => 'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z'],
+                ['route' => 'library.index', 'match' => ['library.*', 'backlog.*', 'shelf.*', 'collections.*', 'progress.history'], 'label' => 'Library', 'icon' => 'M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-13zM8 8v8M12 8v8M16 8v8'],
+                ['route' => 'catalog.index', 'match' => ['catalog.*', 'genres.*', 'creators.*'], 'label' => 'Catalog', 'icon' => 'M4 6h16M4 12h16M4 18h10'],
+                ['route' => 'journal.index', 'match' => ['journal.*', 'reviews.*'], 'label' => 'Journal', 'icon' => 'M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zm2 5h6m-6 4h6m-6 4h4'],
+                ['route' => 'stats.index', 'match' => ['stats.*', 'yearbook.*'], 'label' => 'Stats', 'icon' => 'M5 19V11m5 8V6m5 13v-5m4 5V9'],
+            ]
+            : [
+                ['route' => 'home', 'match' => ['home'], 'label' => 'Home', 'icon' => 'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z'],
+                ['route' => 'catalog.index', 'match' => ['catalog.*', 'genres.*', 'creators.*'], 'label' => 'Catalog', 'icon' => 'M4 6h16M4 12h16M4 18h10'],
+                ['route' => 'reviews.public', 'match' => ['reviews.*'], 'label' => 'Reviews', 'icon' => 'M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zm2 5h6m-6 4h6m-6 4h4'],
             ];
-        @endphp
+    @endphp
 
-        <aside class="hidden lg:flex flex-col items-center gap-1.5 p-2 glass-pill glass-lens sticky top-6 shrink-0 z-30">
-            @foreach ($navItems as $item)
-                @if (! $item['auth'] || auth()->check())
-                    @php $active = request()->routeIs(...explode('|', $item['match'])); @endphp
-                    <a href="{{ route($item['route']) }}"
-                       class="nav-rail-item {{ $active ? 'is-active' : '' }}"
-                       aria-label="{{ $item['label'] }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
-                        </svg>
-                        @if ($item['route'] === 'notifications.index' && ($appUnreadCount ?? 0) > 0)
-                            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#22e564]"></span>
-                        @endif
-                        <span class="nav-tooltip">{{ $item['label'] }}</span>
-                    </a>
-                @endif
-            @endforeach
-
-            @if (auth()->user()?->isAdmin())
-                <div class="w-6 h-px bg-white/25 my-1"></div>
-                <a href="{{ route('admin.dashboard') }}"
-                   class="nav-rail-item {{ request()->routeIs('admin.*') ? 'is-active' : '' }}"
-                   aria-label="Admin">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/>
-                    </svg>
-                    <span class="nav-tooltip">Admin</span>
-                </a>
-            @endif
-        </aside>
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
 
         {{-- Main Floating Glass Window --}}
-        <div class="flex-1 min-w-0 glass glass-window overflow-visible">
+        <div class="glass glass-window overflow-visible">
             {{-- Optional Admin Announcement Banner --}}
             @if (! empty($appAnnouncement))
                 <div class="px-5 py-2.5 border-b border-white/20 bg-white/10 rounded-t-[28px] flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -148,66 +118,67 @@
                         {{ $appSiteName ?? 'YOMIKA' }}
                     </a>
 
-                    <nav class="hidden md:flex items-center gap-1 text-base font-medium">
-                        <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('home') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Discover</a>
-                        <a href="{{ route('catalog.index') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('catalog.*') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Catalog</a>
-                        <a href="{{ route('reviews.public') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('reviews.public') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Reviews</a>
-                        @auth
-                            <a href="{{ route('yearbook.current') }}" class="px-3 py-1.5 rounded-full transition {{ request()->routeIs('yearbook.*') ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">Yearbook</a>
-                        @endauth
+                    <nav aria-label="Main" class="hidden lg:flex items-center gap-1 text-base font-medium">
+                        @foreach ($navItems as $item)
+                            @php $active = request()->routeIs(...$item['match']); @endphp
+                            <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
+                               class="px-3 py-1.5 rounded-full transition {{ $active ? 'bg-white/20' : 'opacity-80 hover:opacity-100 hover:bg-white/10' }}">{{ $item['label'] }}</a>
+                        @endforeach
                     </nav>
                 </div>
 
-                {{-- Search + Notifications + User Pill --}}
-                <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-                    <form action="{{ route('catalog.index') }}" method="GET"
-                          x-data="searchSuggest({ url: '{{ route('catalog.suggest') }}', initial: @js(request('q', '')) })"
-                          @click.outside="open = false"
-                          @submit="if (activeIndex >= 0 && items[activeIndex]) { $event.preventDefault(); window.location.href = items[activeIndex].url; }"
-                          class="relative w-full max-w-[280px] hidden sm:block">
-                        <input type="search" name="q" x-model="query"
-                               @input.debounce.180ms="fetchResults()"
-                               @focus="if (items.length) open = true"
-                               @keydown.arrow-down.prevent="move(1)"
-                               @keydown.arrow-up.prevent="move(-1)"
-                               @keydown.escape="open = false"
-                               autocomplete="off"
-                               placeholder="Search titles, studios..."
-                               class="glass-input !py-1.5 !pl-9 !pr-3 !rounded-full text-sm">
-                        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-70 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-                        </svg>
+                {{-- Global Search (own row on phones) --}}
+                <form action="{{ route('catalog.index') }}" method="GET"
+                      x-data="searchSuggest({ url: '{{ route('catalog.suggest') }}', initial: @js(request('q', '')) })"
+                      @click.outside="open = false"
+                      @submit="if (activeIndex >= 0 && items[activeIndex]) { $event.preventDefault(); window.location.href = items[activeIndex].url; }"
+                      role="search" class="relative order-last w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-[280px]">
+                    <input type="search" name="q" x-model="query"
+                           @input.debounce.180ms="fetchResults()"
+                           @focus="if (items.length) open = true"
+                           @keydown.arrow-down.prevent="move(1)"
+                           @keydown.arrow-up.prevent="move(-1)"
+                           @keydown.escape="open = false"
+                           autocomplete="off"
+                           placeholder="Search titles, studios..." aria-label="Search the catalog"
+                           class="glass-input !py-1.5 !pl-9 !pr-3 !rounded-full text-sm">
+                    <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-70 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
 
-                        {{-- Live Poster Suggestions Dropdown --}}
-                        <div x-show="open && (loading || items.length > 0 || (searched && query.trim().length > 0))" x-cloak x-transition
-                             class="glass-strong absolute right-0 sm:left-0 mt-2 w-80 sm:w-96 p-2 z-50 rounded-2xl overflow-hidden">
-                            <div x-show="loading" class="px-3 py-3 text-xs opacity-75">Searching catalog...</div>
+                    {{-- Live Poster Suggestions Dropdown --}}
+                    <div x-show="open && (loading || items.length > 0 || (searched && query.trim().length > 0))" x-cloak x-transition
+                         class="glass-strong absolute inset-x-0 sm:right-auto mt-2 sm:w-96 p-2 z-50 rounded-2xl overflow-hidden">
+                        <div x-show="loading" class="px-3 py-3 text-xs opacity-75">Searching catalog...</div>
 
-                            <div x-show="!loading && items.length === 0 && searched" class="px-3 py-3 text-xs opacity-75">
-                                No matching titles found.
-                            </div>
-
-                            <div x-show="items.length > 0" class="max-h-80 overflow-y-auto space-y-1">
-                                <template x-for="(item, idx) in items" :key="item.id">
-                                    <a :href="item.url"
-                                       @mouseenter="activeIndex = idx"
-                                       :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
-                                       class="flex items-center gap-3 p-2 rounded-xl transition">
-                                        <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="font-semibold text-sm truncate" x-text="item.title"></div>
-                                            <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
-                                        </div>
-                                    </a>
-                                </template>
-                            </div>
-
-                            <button type="submit" x-show="query.trim().length > 0"
-                                    class="w-full text-left px-3 py-2 mt-1 border-t border-white/15 text-xs font-semibold opacity-85 hover:opacity-100 hover:bg-white/10 rounded-xl transition">
-                                See all catalog results for &ldquo;<span x-text="query.trim()"></span>&rdquo; &rarr;
-                            </button>
+                        <div x-show="!loading && items.length === 0 && searched" class="px-3 py-3 text-xs opacity-75">
+                            No matching titles found.
                         </div>
-                    </form>
+
+                        <div x-show="items.length > 0" class="max-h-80 overflow-y-auto space-y-1">
+                            <template x-for="(item, idx) in items" :key="item.id">
+                                <a :href="item.url"
+                                   @mouseenter="activeIndex = idx"
+                                   :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
+                                   class="flex items-center gap-3 p-2 rounded-xl transition">
+                                    <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-semibold text-sm truncate" x-text="item.title"></div>
+                                        <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
+                                    </div>
+                                </a>
+                            </template>
+                        </div>
+
+                        <button type="submit" x-show="query.trim().length > 0"
+                                class="w-full text-left px-3 py-2 mt-1 border-t border-white/15 text-xs font-semibold opacity-85 hover:opacity-100 hover:bg-white/10 rounded-xl transition">
+                            See all catalog results for &ldquo;<span x-text="query.trim()"></span>&rdquo; &rarr;
+                        </button>
+                    </div>
+                </form>
+
+                {{-- Notifications + User Pill --}}
+                <div class="flex items-center gap-2.5">
 
                     @auth
                         {{-- Notifications Bell Dropdown --}}
@@ -257,7 +228,7 @@
                             <button type="button" @click="open = !open"
                                     class="glass-btn !py-1.5 !pl-2.5 !pr-3.5 flex items-center gap-2.5">
                                 <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover border border-white/45 shrink-0">
-                                <span class="text-sm font-semibold hidden sm:inline">{{ auth()->user()->name }}</span>
+                                <span class="text-sm font-semibold hidden xl:inline">{{ auth()->user()->name }}</span>
                                 <svg class="w-3.5 h-3.5 opacity-85" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
@@ -271,8 +242,7 @@
                                 </div>
                                 <a href="{{ route('profile.show') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Profile</a>
                                 <a href="{{ route('settings.edit') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Settings</a>
-                                <a href="{{ route('progress.history') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Progress History</a>
-                                <a href="{{ route('activity.index') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Activity Log</a>
+                                <a href="{{ route('activity.index') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15">Activity</a>
                                 @if (auth()->user()->isAdmin())
                                     <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl hover:bg-white/15 text-[#22e564] font-semibold">Admin Panel</a>
                                 @endif
@@ -360,7 +330,7 @@
                     }
                  }"
                  class="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-lg px-2">
-                <div class="glass-pill continue-pill glass-lens px-3 py-2 flex items-center gap-3">
+                <div class="glass-pill continue-pill px-3 py-2 flex items-center gap-3">
                     <a href="{{ route('catalog.show', $cTitle->slug) }}" class="shrink-0">
                         <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow-sm">
                     </a>
@@ -386,35 +356,22 @@
         @endif
     @endauth
 
-    {{-- Mobile Bottom Tab Bar --}}
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-pill !rounded-none !rounded-t-2xl px-2 py-1.5 flex items-center justify-around border-b-0">
-        <a href="{{ route('home') }}" class="flex flex-col items-center p-1.5 text-[11px] {{ request()->routeIs('home') ? 'font-bold text-white' : 'opacity-75' }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>
-            <span>Home</span>
-        </a>
-        <a href="{{ route('catalog.index') }}" class="flex flex-col items-center p-1.5 text-[11px] {{ request()->routeIs('catalog.*') ? 'font-bold text-white' : 'opacity-75' }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
-            <span>Catalog</span>
-        </a>
-        @auth
-            <a href="{{ route('library.index') }}" class="flex flex-col items-center p-1.5 text-[11px] {{ request()->routeIs('library.*') ? 'font-bold text-white' : 'opacity-75' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-13z"/></svg>
-                <span>Library</span>
+    {{-- Mobile Bottom Tab Bar (same destinations as the header nav) --}}
+    <nav aria-label="Main mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-pill !rounded-none !rounded-t-2xl px-2 py-1.5 flex items-center justify-around border-b-0">
+        @foreach ($navItems as $item)
+            @php $active = request()->routeIs(...$item['match']); @endphp
+            <a href="{{ route($item['route']) }}" @if ($active) aria-current="page" @endif
+               class="flex flex-col items-center min-w-14 p-1.5 text-xs {{ $active ? 'font-bold' : 'opacity-75' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/></svg>
+                <span>{{ $item['label'] }}</span>
             </a>
-            <a href="{{ route('backlog.index') }}" class="flex flex-col items-center p-1.5 text-[11px] {{ request()->routeIs('backlog.*') ? 'font-bold text-white' : 'opacity-75' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Backlog</span>
-            </a>
-            <a href="{{ route('stats.index') }}" class="flex flex-col items-center p-1.5 text-[11px] {{ request()->routeIs('stats.*') ? 'font-bold text-white' : 'opacity-75' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 19V11m5 8V6m5 13v-5m4 5V9"/></svg>
-                <span>Stats</span>
-            </a>
-        @else
-            <a href="{{ route('login') }}" class="flex flex-col items-center p-1.5 text-[11px] opacity-85">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        @endforeach
+        @guest
+            <a href="{{ route('login') }}" class="flex flex-col items-center min-w-14 p-1.5 text-xs opacity-85">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
                 <span>Sign In</span>
             </a>
-        @endauth
+        @endguest
     </nav>
 
     {{-- Global Quick-Add to Library Modal --}}

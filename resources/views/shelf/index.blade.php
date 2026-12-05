@@ -3,6 +3,8 @@
 @section('title', 'Physical Shelf')
 
 @section('content')
+    <x-section-nav section="library" />
+
     <div x-data="{
         addOpen: false,
         editOpen: false,

@@ -3,12 +3,13 @@
 @section('title', 'Stats')
 
 @section('content')
+    <x-section-nav section="stats" />
+
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Library Statistics</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold">Stats</h1>
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Your viewing &amp; reading overview, genre tastes, and monthly activity.</p>
         </div>
-        <a href="{{ route('yearbook.current') }}" class="glass-btn-primary">Open Yearbook Recap &rarr;</a>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-7">

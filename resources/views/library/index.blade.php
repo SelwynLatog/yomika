@@ -3,6 +3,8 @@
 @section('title', 'My Library')
 
 @section('content')
+    <x-section-nav section="library" />
+
     <div x-data="{
         viewMode: localStorage.getItem('yomika_library_view') || 'grid',
         setView(mode) {
@@ -16,7 +18,6 @@
                 <p class="text-xs sm:text-sm opacity-75 mt-0.5">{{ $totalCount }} cataloged stories in your collection.</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('progress.history') }}" class="glass-btn text-xs">Progress Log</a>
                 <div class="glass-pill p-1 flex items-center gap-1">
                     <button type="button" @click="setView('grid')" :class="viewMode === 'grid' && 'bg-white/25'" class="px-3 py-1 rounded-full text-xs font-semibold transition">Grid</button>
                     <button type="button" @click="setView('list')" :class="viewMode === 'list' && 'bg-white/25'" class="px-3 py-1 rounded-full text-xs font-semibold transition">List</button>
