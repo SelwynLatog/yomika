@@ -3,22 +3,10 @@
 namespace App\Providers;
 
 use App\Enums\LibraryStatus;
-use App\Models\Collection;
-use App\Models\JournalEntry;
 use App\Models\LibraryEntry;
-use App\Models\PhysicalVolume;
-use App\Models\Report;
 use App\Models\Setting;
-use App\Models\Title;
-use App\Policies\CollectionPolicy;
-use App\Policies\JournalEntryPolicy;
-use App\Policies\LibraryEntryPolicy;
-use App\Policies\PhysicalVolumePolicy;
-use App\Policies\ReportPolicy;
-use App\Policies\TitlePolicy;
 use App\Support\Wallpaper;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,12 +19,6 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Gate::policy(LibraryEntry::class, LibraryEntryPolicy::class);
-        Gate::policy(Collection::class, CollectionPolicy::class);
-        Gate::policy(JournalEntry::class, JournalEntryPolicy::class);
-        Gate::policy(PhysicalVolume::class, PhysicalVolumePolicy::class);
-        Gate::policy(Title::class, TitlePolicy::class);
-        Gate::policy(Report::class, ReportPolicy::class);
 
         View::composer(['layouts.app', 'layouts.guest', 'errors.*'], function ($view): void {
             $siteName = 'YOMIKA';

@@ -17,7 +17,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $query = User::query()
-            ->withCount(['libraryEntries', 'collections', 'journalEntries']);
+            ->withCount(['libraryEntries', 'collections']);
 
         if ($q = trim((string) $request->input('q', ''))) {
             $query->where(function ($sq) use ($q) {
@@ -93,7 +93,7 @@ class UserController extends Controller
         $user->save();
 
         $stateLabel = $user->is_suspended ? 'suspended' : 'unsuspended';
-        $activityLogger->log($request->user(), "admin_user_{$stateLabel}", ucfirst($stateLabel) . " user @{$user->username}.", $user);
+        $activityLogger->log($request->user(), "admin_user_{$stateLabel}", ucfirst($stateLabel)." user @{$user->username}.", $user);
 
         if (! $user->is_suspended && $user->wantsNotification('account')) {
             $user->notify(new YomikaNotification(

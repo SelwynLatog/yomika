@@ -167,7 +167,7 @@ class CollectionController extends Controller
 
         $validated = $request->validate([
             'title_ids' => ['required', 'array'],
-            'title_ids.*' => ['integer', 'exists:titles,id'],
+            'title_ids.*' => ['integer'],
         ]);
 
         DB::transaction(function () use ($collection, $validated) {

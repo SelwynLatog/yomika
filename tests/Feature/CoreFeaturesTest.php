@@ -34,6 +34,7 @@ class CoreFeaturesTest extends TestCase
         $title = Title::query()->where('slug', 'monster')->firstOrFail();
 
         $entry = LibraryEntry::query()->forUser($selwatch)->where('title_id', $title->id)->firstOrFail();
+        $this->assertDatabaseHas('progress_logs', ['library_entry_id' => $entry->id]);
         $this->assertTrue(JournalEntry::query()->forUser($selwatch)->where('title_id', $title->id)->exists());
         $this->assertTrue(Collection::query()->forUser($selwatch)->whereHas('titles', fn ($q) => $q->where('titles.id', $title->id))->exists());
 
@@ -42,6 +43,7 @@ class CoreFeaturesTest extends TestCase
             ->assertRedirect(route('library.index'));
 
         $this->assertDatabaseMissing('library_entries', ['id' => $entry->id]);
+        $this->assertDatabaseMissing('progress_logs', ['library_entry_id' => $entry->id]);
         $this->assertTrue(JournalEntry::query()->forUser($selwatch)->where('title_id', $title->id)->exists());
         $this->assertTrue(Collection::query()->forUser($selwatch)->whereHas('titles', fn ($q) => $q->where('titles.id', $title->id))->exists());
     }

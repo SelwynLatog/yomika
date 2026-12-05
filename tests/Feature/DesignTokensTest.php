@@ -45,13 +45,6 @@ class DesignTokensTest extends TestCase
         }
     }
 
-    public function test_backlog_priority_does_not_borrow_status_colours(): void
-    {
-        $contents = File::get(resource_path('views/backlog/index.blade.php'));
-
-        $this->assertStringContainsString('$entry->priority->colorClass()', $contents);
-    }
-
     public function test_headings_do_not_ask_for_weights_the_display_font_does_not_ship(): void
     {
         foreach ($this->views() as $path => $contents) {

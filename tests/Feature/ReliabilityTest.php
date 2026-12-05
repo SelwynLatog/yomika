@@ -141,4 +141,12 @@ class ReliabilityTest extends TestCase
         $this->assertSame(['Renamed Title', null, 24, 'ongoing'], [$title->title, $title->synopsis, $title->episodes_total, $title->publication_status->value]);
         $this->assertEqualsCanonicalizing($genres, $title->genres()->pluck('genres.id')->all());
     }
+
+    public function test_email_sign_in_ignores_letter_case(): void
+    {
+        $this->post(route('login.store'), ['login' => strtoupper($this->user->email), 'password' => '1234'])
+            ->assertRedirect();
+
+        $this->assertAuthenticatedAs($this->user);
+    }
 }

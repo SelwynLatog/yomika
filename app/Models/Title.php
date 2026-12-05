@@ -10,7 +10,6 @@ use App\Enums\RelationType;
 use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -54,11 +53,6 @@ class Title extends Model
         ];
     }
 
-    public function creatorUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
-
     public function genres(): BelongsToMany
     {
         return $this->belongsToMany(Genre::class);
@@ -79,11 +73,6 @@ class Title extends Model
         return $this->creators()->where('kind', CreatorKind::Author->value);
     }
 
-    public function artists(): BelongsToMany
-    {
-        return $this->creators()->where('kind', CreatorKind::Artist->value);
-    }
-
     public function libraryEntries(): HasMany
     {
         return $this->hasMany(LibraryEntry::class);
@@ -98,11 +87,6 @@ class Title extends Model
     {
         return $this->belongsToMany(Collection::class)
             ->withPivot(['position', 'added_at']);
-    }
-
-    public function physicalVolumes(): HasMany
-    {
-        return $this->hasMany(PhysicalVolume::class);
     }
 
     public function relationsFrom(): HasMany

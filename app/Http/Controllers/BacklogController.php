@@ -76,19 +76,19 @@ class BacklogController extends Controller
             $tab = LibraryStatus::PlanToWatch->value;
         }
 
-        $entries = $this->filteredBacklogQuery($request, $tab)
+        /** @var LibraryEntry|null $pick */
+        $pick = $this->filteredBacklogQuery($request, $tab)
             ->with(['title.genres'])
-            ->get();
+            ->inRandomOrder()
+            ->first();
 
-        if ($entries->isEmpty()) {
+        if ($pick === null) {
             return response()->json([
                 'ok' => false,
                 'message' => 'No backlog items match your current filters.',
             ], 404);
         }
 
-        /** @var LibraryEntry $pick */
-        $pick = $entries->random();
         $title = $pick->title;
 
         return response()->json([

@@ -25,6 +25,9 @@ class LoginController extends Controller
 
         $login = trim((string) $request->input('login'));
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        if ($field === 'email') {
+            $login = mb_strtolower($login);
+        }
 
         $credentials = [
             $field => $login,

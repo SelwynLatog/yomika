@@ -226,8 +226,6 @@ class LibraryController extends Controller
         $title = $libraryEntry->title;
 
         DB::transaction(function () use ($libraryEntry, $request, $titleName, $title, $activityLogger) {
-            $libraryEntry->tags()->detach();
-            $libraryEntry->progressLogs()->delete();
             $libraryEntry->delete();
 
             $activityLogger->log(
