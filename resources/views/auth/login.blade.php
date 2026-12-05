@@ -3,32 +3,24 @@
 @section('title', 'Sign In')
 
 @section('content')
-    <h1 class="text-xl font-bold mb-1">Welcome back</h1>
-    <p class="text-xs opacity-75 mb-5">Sign in with your email or username to open your library.</p>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-lede">Sign in to pick up where you left off.</p>
 
-    <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+    <form action="{{ route('login.store') }}" method="POST" class="auth-form">
         @csrf
 
-        <div>
-            <label for="login" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Email or Username</label>
-            <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus class="glass-input">
-        </div>
+        <x-auth-field name="login" label="Email or username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus />
+        <x-auth-field name="password" label="Password" type="password" autocomplete="current-password" required />
 
-        <div>
-            <label for="password" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Password</label>
-            <input id="password" name="password" type="password" required class="glass-input">
-        </div>
+        <label class="auth-check">
+            <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+            <span>Keep me signed in</span>
+        </label>
 
-        <div class="flex items-center justify-between text-xs pt-1">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="remember" value="1">
-                <span>Remember me</span>
-            </label>
-            @if ($appRegistrationOpen ?? true)
-                <a href="{{ route('register') }}" class="underline opacity-85 hover:opacity-100">Create account</a>
-            @endif
-        </div>
-
-        <button type="submit" class="w-full glass-btn-primary !py-2.5 text-sm">Sign In</button>
+        <button type="submit" class="auth-submit">Sign in</button>
     </form>
+
+    @if ($appRegistrationOpen ?? true)
+        <p class="auth-switch">New to {{ $appSiteName ?? 'YOMIKA' }}? <a href="{{ route('register') }}">Create an account</a></p>
+    @endif
 @endsection

@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Enums\LibraryStatus;
 use App\Models\LibraryEntry;
 use App\Models\Setting;
+use App\Models\Title;
 use App\Support\Wallpaper;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        View::composer('layouts.guest', function ($view): void {
+            $view->with('authCovers', $this->authCovers());
+        });
 
         View::composer(['layouts.app', 'layouts.guest', 'errors.*'], function ($view): void {
             $siteName = 'YOMIKA';
@@ -74,5 +80,27 @@ class AppServiceProvider extends ServiceProvider
                 'appUnreadCount' => $unreadCount,
             ]);
         });
+    }
+
+    /**
+     * Covers for the sign-in artwork wall: random catalog art with a real file, minus genres
+     * whose covers do not belong on a front door. Empty when there are too few to fill the wall.
+     *
+     * @return Collection<int, string>
+     */
+    private function authCovers(): Collection
+    {
+        $covers = Title::query()
+            ->whereNotNull('cover_path')
+            ->whereDoesntHave('genres', fn ($query) => $query->whereIn('slug', ['ecchi', 'horror']))
+            ->inRandomOrder()
+            ->limit(40)
+            ->pluck('cover_path')
+            ->filter(fn (string $path) => Storage::disk('public')->exists($path))
+            ->take(20)
+            ->map(fn (string $path) => asset('storage/'.$path))
+            ->values();
+
+        return $covers->count() >= 15 ? $covers : collect();
     }
 }

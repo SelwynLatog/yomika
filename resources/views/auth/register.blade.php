@@ -3,49 +3,26 @@
 @section('title', 'Create Account')
 
 @section('content')
-    <h1 class="text-xl font-bold mb-1">Create your library</h1>
-    <p class="text-xs opacity-75 mb-5">Catalog anime &amp; manga, track progress, and curate collections.</p>
-
     @if (! $registrationOpen)
-        <div class="glass-card p-4 text-sm text-center space-y-3">
-            <p class="font-semibold">Registration is currently closed.</p>
-            <p class="text-xs opacity-75">Please contact an administrator or sign in with an existing account.</p>
-            <a href="{{ route('login') }}" class="glass-btn-primary inline-flex">Back to Sign In</a>
-        </div>
+        <h1 class="auth-title">Registration is closed</h1>
+        <p class="auth-lede">An administrator has paused new accounts. If you already have one, you can still sign in.</p>
+        <a href="{{ route('login') }}" class="auth-submit">Go to sign in</a>
     @else
-        <form action="{{ route('register.store') }}" method="POST" class="space-y-3.5">
+        <h1 class="auth-title">Start your library</h1>
+        <p class="auth-lede">Track what you watch and read, and keep every series in one place.</p>
+
+        <form action="{{ route('register.store') }}" method="POST" class="auth-form">
             @csrf
 
-            <div>
-                <label for="name" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Display Name</label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus class="glass-input">
-            </div>
+            <x-auth-field name="name" label="Display name" autocomplete="name" required autofocus />
+            <x-auth-field name="username" label="Username" hint="Letters, numbers, dashes and underscores." autocomplete="username" autocapitalize="none" spellcheck="false" required />
+            <x-auth-field name="email" label="Email" type="email" autocomplete="email" required />
+            <x-auth-field name="password" label="Password" type="password" hint="At least 8 characters." autocomplete="new-password" minlength="8" required />
+            <x-auth-field name="password_confirmation" label="Confirm password" type="password" autocomplete="new-password" minlength="8" required />
 
-            <div>
-                <label for="username" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Username</label>
-                <input id="username" name="username" type="text" value="{{ old('username') }}" required class="glass-input" placeholder="letters, numbers, _ or -">
-            </div>
-
-            <div>
-                <label for="email" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required class="glass-input">
-            </div>
-
-            <div>
-                <label for="password" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Password (min 8 chars)</label>
-                <input id="password" name="password" type="password" required minlength="8" class="glass-input">
-            </div>
-
-            <div>
-                <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Confirm Password</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" required minlength="8" class="glass-input">
-            </div>
-
-            <button type="submit" class="w-full glass-btn-primary !py-2.5 text-sm mt-2">Create Account</button>
-
-            <p class="text-center text-xs opacity-80 pt-1">
-                Already have an account? <a href="{{ route('login') }}" class="underline font-semibold">Sign In</a>
-            </p>
+            <button type="submit" class="auth-submit">Create account</button>
         </form>
+
+        <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
     @endif
 @endsection
