@@ -18,7 +18,7 @@
 
             <div class="auth-form-wrap">
                 @if (session('toast'))
-                    <p role="status" class="auth-note">{{ session('toast.message') }}</p>
+                    <p role="status" class="glass-card auth-note">{{ session('toast.message') }}</p>
                 @endif
 
                 @yield('content')
@@ -43,8 +43,9 @@
                     @endforeach
                 </div>
             @endif
-            <p class="auth-art__caption">Every story, part of your collection.</p>
         </aside>
+
+        <p class="auth-caption" aria-hidden="true">Every story, part of your collection.</p>
     </main>
 </body>
 </html>

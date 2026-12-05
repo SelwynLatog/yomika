@@ -906,35 +906,32 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     }
 }
 
-/* ---------- Sign-in and registration: a light paper form beside a wall of catalog covers ---------- */
+/* ---------- Sign-in and registration: a glass form panel over a wall of catalog covers ---------- */
 .auth-layout {
-    --auth-paper: #f5f6f8;
-    --auth-ink: #12141a;
-    --auth-slate: #5a6070;
-    --auth-rule: #d9dce3;
-    --auth-link: #15803d;
-    --danger: #be123c;
-
+    position: relative;
     display: grid;
-    grid-template-rows: auto 1fr;
     min-height: 100vh;
     min-height: 100dvh;
-    background: var(--auth-paper);
-    color: var(--auth-ink);
-    text-shadow: none;
+    background: #12141a;
 }
 
-.auth-layout :where(a, button, [tabindex], input[type="checkbox"]):focus-visible {
-    outline: 2px solid var(--auth-link);
-    outline-offset: 2px;
-}
-
+/* The glass sheet holding the form. Phones: it rises over the artwork band; wider: it fills the left column. */
 .auth-form-side {
-    order: 2;
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 2.5rem;
-    padding: 1.75rem 1.5rem 2rem;
+    margin-top: clamp(150px, 26vh, 220px);
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%),
+        rgba(12, 16, 28, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 -20px 50px rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 .auth-wordmark {
@@ -961,15 +958,12 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 
 .auth-lede {
     margin: 0 0 2rem;
-    color: var(--auth-slate);
+    color: var(--text-dim);
 }
 
 .auth-note {
     margin: 0 0 1.75rem;
     padding: 0.75rem 1rem;
-    border-radius: 14px;
-    background: #e7f4eb;
-    color: #14532d;
     font-size: 0.9375rem;
 }
 
@@ -983,38 +977,22 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     margin-bottom: 0.4rem;
     font-size: 0.875rem;
     font-weight: 600;
+    color: var(--text-dim);
 }
 
 .auth-control {
     position: relative;
 }
 
-.auth-input {
-    width: 100%;
-    padding: 0.75rem 0.95rem;
-    border: 1px solid var(--auth-rule);
-    border-radius: 14px;
-    background: #ffffff;
-    color: var(--auth-ink);
-    font: inherit;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+.auth-control .glass-input {
+    padding-block: 0.72rem;
 }
 
-.auth-input:hover {
-    border-color: #b8bdc8;
-}
-
-.auth-input:focus {
-    outline: none;
-    border-color: var(--auth-link);
-    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
-}
-
-.auth-input[aria-invalid="true"] {
+.auth-control .glass-input[aria-invalid="true"] {
     border-color: var(--danger);
 }
 
-.auth-control:has(.auth-reveal) .auth-input {
+.auth-control:has(.auth-reveal) .glass-input {
     padding-right: 4.5rem;
 }
 
@@ -1027,21 +1005,21 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--auth-slate);
+    color: var(--text-dim);
     font-size: 0.8125rem;
     font-weight: 600;
 }
 
 .auth-reveal:hover {
-    background: #eceef2;
-    color: var(--auth-ink);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
 }
 
 .auth-hint,
 .auth-error {
     margin: 0.4rem 0 0;
     font-size: 0.8125rem;
-    color: var(--auth-slate);
+    color: var(--text-dim);
 }
 
 .auth-error {
@@ -1054,7 +1032,7 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     align-items: center;
     gap: 0.6rem;
     justify-self: start;
-    color: var(--auth-slate);
+    color: var(--text-dim);
     font-size: 0.9375rem;
     cursor: pointer;
 }
@@ -1062,37 +1040,20 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 .auth-check input {
     width: 1.05rem;
     height: 1.05rem;
-    accent-color: var(--auth-link);
+    accent-color: var(--accent);
 }
 
 .auth-submit {
-    display: block;
     width: 100%;
     margin-top: 0.25rem;
-    padding: 0.85rem 1rem;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--accent);
-    color: var(--accent-ink);
-    font: inherit;
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-    transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.auth-submit:hover {
-    background: var(--accent-hover);
-}
-
-.auth-submit:active {
-    transform: translateY(1px);
+    padding: 0.8rem 1rem;
+    font-size: 1rem;
 }
 
 .auth-switch,
 .auth-footer {
     margin: 2rem 0 0;
-    color: var(--auth-slate);
+    color: var(--text-dim);
     font-size: 0.9375rem;
 }
 
@@ -1103,20 +1064,21 @@ input:checked + .glass-toggle .glass-toggle-thumb {
 
 .auth-switch a,
 .auth-footer a {
-    color: var(--auth-link);
+    color: var(--accent-text);
     font-weight: 600;
     text-underline-offset: 3px;
 }
 
-/* The artwork: five columns of covers on a slight tilt, drifting in opposite directions.
-   Each column holds its covers twice, so moving it half its height (plus half a gap) loops seamlessly.
-   The wall is sized from the panel's height as well as its width, so tall narrow panels stay covered. */
+/* The artwork fills the screen behind the glass: five columns of covers on a slight tilt, drifting in
+   opposite directions. Each column holds its covers twice, so moving it half its height (plus half a gap)
+   loops seamlessly. On phones it is the band above the sheet; the wall is sized from the panel's height
+   as well as its width, so tall narrow screens stay covered. */
 .auth-art {
-    order: 1;
-    position: relative;
-    container-type: size;
-    height: clamp(150px, 26vh, 220px);
+    position: fixed;
+    inset: 0 0 auto;
+    height: calc(clamp(150px, 26vh, 220px) + var(--radius-panel));
     overflow: hidden;
+    container-type: size;
     background: #12141a var(--auth-art-image, none) center / cover no-repeat;
 }
 
@@ -1167,44 +1129,42 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     }
 }
 
-.auth-art__caption {
+.auth-caption {
     display: none;
 }
 
 @media (min-width: 768px) {
     .auth-layout {
         grid-template-columns: minmax(380px, 5fr) 7fr;
-        grid-template-rows: none;
     }
 
     .auth-form-side {
-        order: 0;
+        margin-top: 0;
         padding: 2.5rem clamp(2.5rem, 5vw, 5.5rem);
+        border-top: 0;
+        border-right: 1px solid var(--glass-border);
+        border-radius: 0;
+        box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06), 24px 0 60px rgba(0, 0, 0, 0.35);
     }
 
     .auth-art {
-        order: 0;
-        position: sticky;
-        top: 0;
-        align-self: start;
-        height: 100vh;
-        height: 100dvh;
+        inset: 0;
+        height: auto;
     }
 
-    .auth-art__caption {
+    .auth-caption {
         display: block;
-        position: absolute;
-        z-index: 1;
-        left: clamp(2rem, 4vw, 3.5rem);
+        position: sticky;
         bottom: clamp(2rem, 6vh, 3.5rem);
+        z-index: 1;
+        align-self: end;
         max-width: 15ch;
-        margin: 0;
+        margin: 0 0 clamp(2rem, 6vh, 3.5rem) clamp(2rem, 4vw, 3.5rem);
         font-family: var(--font-header);
         font-size: clamp(2.5rem, 3.6vw, 3.75rem);
         font-style: italic;
         font-weight: 600;
         line-height: 1.04;
-        color: #ffffff;
         text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
     }
 }

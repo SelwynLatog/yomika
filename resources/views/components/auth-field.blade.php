@@ -12,7 +12,7 @@
                @if ($type === 'password') type="password" :type="shown ? 'text' : 'password'" @else type="{{ $type }}" value="{{ old($name) }}" @endif
                @if ($invalid) aria-invalid="true" @endif
                @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-               {{ $attributes->merge(['class' => 'auth-input']) }}>
+               {{ $attributes->merge(['class' => 'glass-input']) }}>
         @if ($type === 'password')
             <button type="button" class="auth-reveal" aria-controls="{{ $name }}" @click="shown = ! shown" x-text="shown ? 'Hide' : 'Show'">Show</button>
         @endif

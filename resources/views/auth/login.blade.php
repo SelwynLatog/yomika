@@ -17,7 +17,7 @@
             <span>Keep me signed in</span>
         </label>
 
-        <button type="submit" class="auth-submit">Sign in</button>
+        <button type="submit" class="glass-btn-primary auth-submit">Sign in</button>
     </form>
 
     @if ($appRegistrationOpen ?? true)
