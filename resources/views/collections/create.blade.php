@@ -13,13 +13,15 @@
             @csrf
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Collection Name</label>
-                <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Comfort Anime, Late Night Classics" class="glass-input">
+                <label for="collection-name" class="field-label">Collection Name</label>
+                <input id="collection-name" type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Comfort Anime, Late Night Classics" class="glass-input">
+                <x-field-error name="name" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Description</label>
-                <textarea name="description" rows="3" placeholder="What ties this collection together?" class="glass-input">{{ old('description') }}</textarea>
+                <label for="collection-description" class="field-label">Description</label>
+                <textarea id="collection-description" name="description" rows="3" placeholder="What ties this collection together?" class="glass-input">{{ old('description') }}</textarea>
+                <x-field-error name="description" />
             </div>
 
             <x-toggle name="is_public" :checked="old('is_public', false)" label="Make Collection Public" description="Anyone with the /c/slug link can browse this curated list." />

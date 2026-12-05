@@ -158,18 +158,7 @@ class ShelfController extends Controller
             return back()->withErrors(['volume_number' => "Another entry for Vol. {$request->integer('volume_number')} ({$edition}) already exists."]);
         }
 
-        $physicalVolume->update([
-            'title_id' => $request->integer('title_id'),
-            'volume_number' => $request->integer('volume_number'),
-            'edition' => $edition,
-            'purchase_date' => $request->input('purchase_date'),
-            'price' => $request->input('price'),
-            'condition' => $request->input('condition'),
-            'loan_status' => $request->input('loan_status'),
-            'counterparty_name' => $request->input('counterparty_name'),
-            'loan_date' => $request->input('loan_date'),
-            'notes' => $request->input('notes'),
-        ]);
+        $physicalVolume->update(['edition' => $edition] + $request->validated());
 
         $activityLogger->log($request->user(), 'shelf_volume_updated', "Updated physical shelf volume #{$physicalVolume->volume_number}.", $physicalVolume);
 

@@ -15,23 +15,25 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Entry Kind</label>
-                    <select name="kind" x-model="kind" class="glass-input text-sm">
+                    <label for="journal-kind" class="field-label">Entry Kind</label>
+                    <select id="journal-kind" name="kind" x-model="kind" class="glass-input text-sm">
                         @foreach (\App\Enums\JournalKind::cases() as $k)
                             <option value="{{ $k->value }}" @selected($journalEntry->kind === $k)>{{ $k->label() }}</option>
                         @endforeach
                     </select>
+                    <x-field-error name="kind" />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Entry Date</label>
-                    <input type="date" name="entry_date" value="{{ old('entry_date', $journalEntry->entry_date?->format('Y-m-d')) }}" required class="glass-input text-sm">
+                    <label for="journal-entry-date" class="field-label">Entry Date</label>
+                    <input id="journal-entry-date" type="date" name="entry_date" value="{{ old('entry_date', $journalEntry->entry_date?->format('Y-m-d')) }}" required class="glass-input text-sm">
+                    <x-field-error name="entry_date" />
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Title (optional)</label>
-                    <select name="title_id" class="glass-input text-sm">
+                    <label for="journal-title-id" class="field-label">Title (optional)</label>
+                    <select id="journal-title-id" name="title_id" class="glass-input text-sm">
                         <option value="">General Entry</option>
                         @foreach ($titles as $t)
                             <option value="{{ $t->id }}" @selected((string) old('title_id', $journalEntry->title_id) === (string) $t->id)>
@@ -39,26 +41,30 @@
                             </option>
                         @endforeach
                     </select>
+                    <x-field-error name="title_id" />
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Score (1-10)</label>
-                    <select name="rating" class="glass-input text-sm">
+                    <label for="journal-rating" class="field-label">Score (1-10)</label>
+                    <select id="journal-rating" name="rating" class="glass-input text-sm">
                         <option value="">No Score</option>
                         @for ($r = 10; $r >= 1; $r--)
                             <option value="{{ $r }}" @selected((string) old('rating', $journalEntry->rating) === (string) $r)>{{ $r }} / 10</option>
                         @endfor
                     </select>
+                    <x-field-error name="rating" />
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Heading</label>
-                <input type="text" name="heading" value="{{ old('heading', $journalEntry->heading) }}" required class="glass-input">
+                <label for="journal-heading" class="field-label">Heading</label>
+                <input id="journal-heading" type="text" name="heading" value="{{ old('heading', $journalEntry->heading) }}" required class="glass-input">
+                <x-field-error name="heading" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Body</label>
-                <textarea name="body" rows="5" required class="glass-input">{{ old('body', $journalEntry->body) }}</textarea>
+                <label for="journal-body" class="field-label">Body</label>
+                <textarea id="journal-body" name="body" rows="5" required class="glass-input">{{ old('body', $journalEntry->body) }}</textarea>
+                <x-field-error name="body" />
             </div>
 
             <div class="space-y-1 pt-1">

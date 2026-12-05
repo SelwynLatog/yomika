@@ -39,6 +39,8 @@
     --status-dropped: #fb7185;
     --status-plan: #60a5fa;
 
+    --danger: #fda4af;
+
     --wallpaper: none;
 }
 
@@ -49,6 +51,7 @@ html[data-text-mode="dark"] {
     --glass-border: rgba(15, 23, 42, 0.2);
     --glass-highlight: rgba(255, 255, 255, 0.62);
     --glass-bottom-edge: rgba(15, 23, 42, 0.10);
+    --danger: #be123c;
 }
 
 *,
@@ -321,6 +324,28 @@ html[data-text-mode="dark"] .continue-pill {
     background-color: rgba(8, 12, 22, 0.34);
     border-color: rgba(255, 255, 255, 0.62);
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+}
+
+/* Form fields: one label style, inline errors, and the invalid control outlined next to its message. */
+.field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.field-error {
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--danger);
+}
+
+:has(> .field-error) > .glass-input {
+    border-color: var(--danger);
 }
 
 select.glass-input option {
@@ -660,6 +685,16 @@ input:checked + .glass-toggle {
     border-color: rgba(255, 255, 255, 0.65);
 }
 
+/* The real checkbox is visually hidden, so its keyboard focus is drawn on the switch. */
+input:focus-visible + .glass-toggle {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+}
+
+html[data-text-mode="dark"] input:focus-visible + .glass-toggle {
+    outline-color: rgba(15, 23, 42, 0.8);
+}
+
 .glass-toggle[aria-checked="true"] .glass-toggle-thumb,
 input:checked + .glass-toggle .glass-toggle-thumb {
     transform: translateX(20px);
@@ -751,6 +786,24 @@ input:checked + .glass-toggle .glass-toggle-thumb {
     opacity: 1;
     -webkit-backdrop-filter: blur(14px) saturate(155%);
     backdrop-filter: blur(14px) saturate(155%);
+}
+
+/* Touch screens have no hover: keep the action strip visible (minus the title, which is
+   already printed under the poster) so progress and Add to Library stay reachable. */
+@media (hover: none) {
+    .poster-hover-strip {
+        transform: none;
+        opacity: 1;
+        padding: 0.5rem;
+    }
+
+    .poster-strip-title {
+        display: none;
+    }
+
+    .poster-card:hover {
+        transform: none;
+    }
 }
 
 /* ---------- Navigation Pill Rail ---------- */

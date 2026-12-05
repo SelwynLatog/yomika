@@ -150,44 +150,37 @@
         @endif
 
         {{-- Surprise Me Animated Glass Modal --}}
-        <div x-show="surpriseOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
-            <div @click.outside="surpriseOpen = false" x-transition class="glass-strong w-full max-w-md p-6 text-center">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="glass-badge badge-watching">&#10024; Surprise Pick</span>
-                    <button type="button" @click="surpriseOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
-                </div>
-
-                <div x-show="surpriseLoading" class="py-10 text-sm opacity-80 animate-pulse">
-                    Shuffling your filtered backlog...
-                </div>
-
-                <div x-show="surpriseError" class="py-8 text-sm text-rose-200" x-text="surpriseError"></div>
-
-                <template x-if="surprisePick">
-                    <div>
-                        <img :src="surprisePick.cover_url" :alt="surprisePick.title" class="w-40 h-60 object-cover rounded-2xl mx-auto border border-white/35 shadow-2xl">
-                        <h3 class="text-xl font-extrabold mt-4" x-text="surprisePick.title"></h3>
-                        <p class="text-xs opacity-80 mt-1">
-                            <span x-text="surprisePick.format"></span>
-                            <template x-if="surprisePick.release_year"><span> &middot; <span x-text="surprisePick.release_year"></span></span></template>
-                            <span> &middot; Priority: <span x-text="surprisePick.priority"></span></span>
-                        </p>
-                        <div class="flex flex-wrap justify-center gap-1.5 mt-3">
-                            <template x-for="g in surprisePick.genres" :key="g">
-                                <span class="glass-badge !text-[10px]" x-text="g"></span>
-                            </template>
-                        </div>
-                        <div class="flex items-center justify-center gap-2.5 mt-5">
-                            <button type="button" @click="pickSurprise()" class="glass-btn text-xs">Roll Again</button>
-                            <form :action="surprisePick.start_url" method="POST">
-                                @csrf
-                                <button type="submit" class="glass-btn-primary text-xs">&#9654; Start This</button>
-                            </form>
-                            <a :href="surprisePick.catalog_url" class="glass-btn text-xs">Details</a>
-                        </div>
-                    </div>
-                </template>
+        <x-modal show="surpriseOpen" title="Surprise pick" class="text-center">
+            <div x-show="surpriseLoading" class="py-10 text-sm opacity-80 animate-pulse">
+                Shuffling your filtered backlog...
             </div>
-        </div>
+
+            <div x-show="surpriseError" class="py-8 text-sm text-rose-200" x-text="surpriseError"></div>
+
+            <template x-if="surprisePick">
+                <div>
+                    <img :src="surprisePick.cover_url" :alt="surprisePick.title" class="w-40 h-60 object-cover rounded-2xl mx-auto border border-white/35 shadow-2xl">
+                    <h3 class="text-xl font-extrabold mt-4" x-text="surprisePick.title"></h3>
+                    <p class="text-xs opacity-80 mt-1">
+                        <span x-text="surprisePick.format"></span>
+                        <template x-if="surprisePick.release_year"><span> &middot; <span x-text="surprisePick.release_year"></span></span></template>
+                        <span> &middot; Priority: <span x-text="surprisePick.priority"></span></span>
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-1.5 mt-3">
+                        <template x-for="g in surprisePick.genres" :key="g">
+                            <span class="glass-badge !text-[10px]" x-text="g"></span>
+                        </template>
+                    </div>
+                    <div class="flex items-center justify-center gap-2.5 mt-5">
+                        <button type="button" @click="pickSurprise()" class="glass-btn text-xs">Roll Again</button>
+                        <form :action="surprisePick.start_url" method="POST">
+                            @csrf
+                            <button type="submit" class="glass-btn-primary text-xs">&#9654; Start This</button>
+                        </form>
+                        <a :href="surprisePick.catalog_url" class="glass-btn text-xs">Details</a>
+                    </div>
+                </div>
+            </template>
+        </x-modal>
     </div>
 @endsection

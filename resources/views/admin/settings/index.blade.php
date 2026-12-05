@@ -13,28 +13,32 @@
             <h2 class="text-base font-bold">Platform Configuration</h2>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Site Name</label>
-                <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" required class="glass-input text-sm">
+                <label for="setting-site-name" class="field-label">Site Name</label>
+                <input id="setting-site-name" type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" required class="glass-input text-sm">
+                <x-field-error name="site_name" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Items Per Page</label>
-                <input type="number" name="items_per_page" value="{{ old('items_per_page', $settings['items_per_page']) }}" min="12" max="60" required class="glass-input text-sm">
+                <label for="setting-items-per-page" class="field-label">Items Per Page</label>
+                <input id="setting-items-per-page" type="number" name="items_per_page" value="{{ old('items_per_page', $settings['items_per_page']) }}" min="12" max="60" required class="glass-input text-sm">
+                <x-field-error name="items_per_page" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Default Wallpaper (from public/images/bg)</label>
-                <select name="background_image" class="glass-input text-sm">
+                <label for="setting-background-image" class="field-label">Default Wallpaper (from public/images/bg)</label>
+                <select id="setting-background-image" name="background_image" class="glass-input text-sm">
                     <option value="">First alphabetically (default)</option>
                     @foreach ($wallpapers as $wp)
                         <option value="{{ $wp['filename'] }}" @selected($settings['background_image'] === $wp['filename'])>{{ $wp['filename'] }}</option>
                     @endforeach
                 </select>
+                <x-field-error name="background_image" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Announcement Banner (optional)</label>
-                <textarea name="announcement_banner" rows="2" placeholder="Leave empty to hide banner" class="glass-input text-sm">{{ old('announcement_banner', $settings['announcement_banner']) }}</textarea>
+                <label for="setting-announcement-banner" class="field-label">Announcement Banner (optional)</label>
+                <textarea id="setting-announcement-banner" name="announcement_banner" rows="2" placeholder="Leave empty to hide banner" class="glass-input text-sm">{{ old('announcement_banner', $settings['announcement_banner']) }}</textarea>
+                <x-field-error name="announcement_banner" />
             </div>
 
             <x-toggle name="registration_open" :checked="$settings['registration_open']" label="Allow New Registrations" description="Disable to make YOMIKA invite/admin-only." />
@@ -50,13 +54,15 @@
             <p class="text-xs opacity-75">Send an in-app database notification to all active users who opted in to announcements.</p>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Notification Title</label>
-                <input type="text" name="title" required placeholder="e.g. Winter Catalog Update" class="glass-input text-sm">
+                <label for="setting-title" class="field-label">Notification Title</label>
+                <input id="setting-title" type="text" name="title" required placeholder="e.g. Winter Catalog Update" class="glass-input text-sm">
+                <x-field-error name="title" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Message</label>
-                <textarea name="message" rows="3" required placeholder="What would you like to announce?" class="glass-input text-sm"></textarea>
+                <label for="setting-message" class="field-label">Message</label>
+                <textarea id="setting-message" name="message" rows="3" required placeholder="What would you like to announce?" class="glass-input text-sm"></textarea>
+                <x-field-error name="message" />
             </div>
 
             <x-toggle name="pin_banner" :checked="false" label="Also Pin as Top Banner" description="Display this message across the top of the app window." />

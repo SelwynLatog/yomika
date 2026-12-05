@@ -24,25 +24,29 @@
                 <div class="flex items-center gap-4">
                     <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-white/40 shadow-sm">
                     <div>
-                        <label class="block text-xs font-semibold opacity-80 mb-1">Avatar Image</label>
-                        <input type="file" name="avatar" accept="image/*" class="text-xs">
+                        <label for="account-avatar" class="field-label">Avatar Image</label>
+                        <input id="account-avatar" type="file" name="avatar" accept="image/*" class="text-xs">
+                        <x-field-error name="avatar" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Name</label>
-                        <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="glass-input text-sm">
+                        <label for="account-name" class="field-label">Name</label>
+                        <input id="account-name" type="text" name="name" value="{{ old('name', $user->name) }}" required class="glass-input text-sm">
+                        <x-field-error name="name" />
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Username</label>
-                        <input type="text" name="username" value="{{ old('username', $user->username) }}" required class="glass-input text-sm">
+                        <label for="account-username" class="field-label">Username</label>
+                        <input id="account-username" type="text" name="username" value="{{ old('username', $user->username) }}" required class="glass-input text-sm">
+                        <x-field-error name="username" />
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Bio</label>
-                    <textarea name="bio" rows="3" class="glass-input text-sm" placeholder="Tell others about your anime and manga tastes...">{{ old('bio', $user->bio) }}</textarea>
+                    <label for="account-bio" class="field-label">Bio</label>
+                    <textarea id="account-bio" name="bio" rows="3" class="glass-input text-sm" placeholder="Tell others about your anime and manga tastes...">{{ old('bio', $user->bio) }}</textarea>
+                    <x-field-error name="bio" />
                 </div>
 
                 <div class="flex justify-end">
@@ -56,18 +60,21 @@
                 <h2 class="text-base font-bold">Change Password</h2>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Current Password</label>
-                    <input type="password" name="current_password" required class="glass-input text-sm">
+                    <label for="account-current-password" class="field-label">Current Password</label>
+                    <input id="account-current-password" type="password" name="current_password" required class="glass-input text-sm">
+                    <x-field-error name="current_password" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">New Password (min 8 chars)</label>
-                        <input type="password" name="password" required minlength="8" class="glass-input text-sm">
+                        <label for="account-password" class="field-label">New Password (min 8 chars)</label>
+                        <input id="account-password" type="password" name="password" required minlength="8" class="glass-input text-sm">
+                        <x-field-error name="password" />
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">Confirm New Password</label>
-                        <input type="password" name="password_confirmation" required minlength="8" class="glass-input text-sm">
+                        <label for="account-password-confirmation" class="field-label">Confirm New Password</label>
+                        <input id="account-password-confirmation" type="password" name="password_confirmation" required minlength="8" class="glass-input text-sm">
+                        <x-field-error name="password_confirmation" />
                     </div>
                 </div>
 

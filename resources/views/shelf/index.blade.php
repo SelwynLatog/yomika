@@ -3,7 +3,12 @@
 @section('title', 'Physical Shelf')
 
 @section('content')
-    <div x-data="{ addOpen: false }">
+    <div x-data="{
+        addOpen: false,
+        editOpen: false,
+        editing: {},
+        edit(volume) { this.editing = volume; this.editOpen = true; }
+    }">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold">Physical Manga Shelf</h1>
@@ -65,7 +70,22 @@
                         {{-- Volume Grid --}}
                         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                             @foreach ($group->volumes as $vol)
-                                <div class="p-3 rounded-2xl bg-white/10 border border-white/20 flex flex-col justify-between text-xs" x-data="{ editOpen: false }">
+                                @php
+                                    $editPayload = [
+                                        'url' => route('shelf.update', $vol),
+                                        'deleteUrl' => route('shelf.destroy', $vol),
+                                        'title_id' => $vol->title_id,
+                                        'volume_number' => $vol->volume_number,
+                                        'edition' => $vol->edition,
+                                        'condition' => $vol->condition->value,
+                                        'loan_status' => $vol->loan_status->value,
+                                        'price' => $vol->price,
+                                        'purchase_date' => $vol->purchase_date?->format('Y-m-d'),
+                                        'counterparty_name' => $vol->counterparty_name,
+                                        'loan_date' => $vol->loan_date?->format('Y-m-d'),
+                                    ];
+                                @endphp
+                                <div class="p-3 rounded-2xl bg-white/10 border border-white/20 flex flex-col justify-between text-xs">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="font-extrabold text-sm">Vol. {{ $vol->volume_number }}</span>
                                         <span class="glass-badge !text-[10px] {{ $vol->loan_status->value === 'lent' ? 'badge-on-hold' : ($vol->loan_status->value === 'borrowed' ? 'badge-reading' : 'badge-completed') }}">
@@ -78,71 +98,7 @@
                                     @endif
                                     <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-white/10">
                                         <span>{{ $vol->price !== null ? '$' . number_format((float) $vol->price, 2) : '—' }}</span>
-                                        <div class="flex items-center gap-2">
-                                            <button type="button" @click="editOpen = true" class="underline opacity-80 hover:opacity-100">Edit</button>
-                                            <form action="{{ route('shelf.destroy', $vol) }}" method="POST" onsubmit="return confirm('Remove this volume?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-rose-200 underline opacity-80 hover:opacity-100">Del</button>
-                                            </form>
-                                        </div>
-                                    </div>
-
-                                    {{-- Edit Volume Modal --}}
-                                    <div x-show="editOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
-                                        <div @click.outside="editOpen = false" class="glass-strong w-full max-w-md p-6">
-                                            <div class="flex items-center justify-between mb-4">
-                                                <h3 class="text-base font-bold">Edit Vol. {{ $vol->volume_number }}</h3>
-                                                <button type="button" @click="editOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
-                                            </div>
-                                            <form action="{{ route('shelf.update', $vol) }}" method="POST" class="space-y-3 text-xs">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="title_id" value="{{ $vol->title_id }}">
-                                                <div class="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Volume #</label>
-                                                        <input type="number" name="volume_number" value="{{ $vol->volume_number }}" min="1" required class="glass-input text-xs">
-                                                    </div>
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Edition</label>
-                                                        <input type="text" name="edition" value="{{ $vol->edition }}" class="glass-input text-xs">
-                                                    </div>
-                                                </div>
-                                                <div class="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Condition</label>
-                                                        <select name="condition" class="glass-input text-xs">
-                                                            @foreach (\App\Enums\VolumeCondition::cases() as $c)
-                                                                <option value="{{ $c->value }}" @selected($vol->condition === $c)>{{ $c->label() }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Loan Status</label>
-                                                        <select name="loan_status" class="glass-input text-xs">
-                                                            @foreach (\App\Enums\LoanStatus::cases() as $ls)
-                                                                <option value="{{ $ls->value }}" @selected($vol->loan_status === $ls)>{{ $ls->label() }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div class="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Price</label>
-                                                        <input type="number" step="0.01" min="0" name="price" value="{{ $vol->price }}" class="glass-input text-xs">
-                                                    </div>
-                                                    <div>
-                                                        <label class="block opacity-75 mb-1">Friend / Person</label>
-                                                        <input type="text" name="counterparty_name" value="{{ $vol->counterparty_name }}" class="glass-input text-xs">
-                                                    </div>
-                                                </div>
-                                                <div class="flex justify-end gap-2 pt-2">
-                                                    <button type="button" @click="editOpen = false" class="glass-btn text-xs">Cancel</button>
-                                                    <button type="submit" class="glass-btn-primary text-xs">Save</button>
-                                                </div>
-                                            </form>
-                                        </div>
+                                        <button type="button" @click="edit(@js($editPayload))" class="underline opacity-80 hover:opacity-100">Edit</button>
                                     </div>
                                 </div>
                             @endforeach
@@ -162,83 +118,157 @@
         @endif
 
         {{-- Add Volume Modal --}}
-        <div x-show="addOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
-            <div @click.outside="addOpen = false" class="glass-strong w-full max-w-lg p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold">Add Physical Volume</h3>
-                    <button type="button" @click="addOpen = false" class="glass-icon-btn" aria-label="Close">&times;</button>
+        <x-modal show="addOpen" title="Add Physical Volume" max-width="max-w-lg">
+            <form action="{{ route('shelf.store') }}" method="POST" class="space-y-3.5 text-sm">
+                @csrf
+                <div>
+                    <label for="shelf-title-id" class="field-label">Manga Series</label>
+                    <select id="shelf-title-id" name="title_id" required class="glass-input text-sm">
+                        <option value="">Choose series...</option>
+                        @foreach ($mangaTitles as $mt)
+                            <option value="{{ $mt->id }}">{{ $mt->title }} {{ $mt->volumes_total ? "({$mt->volumes_total} vols)" : '' }}</option>
+                        @endforeach
+                    </select>
+                    <x-field-error name="title_id" />
                 </div>
 
-                <form action="{{ route('shelf.store') }}" method="POST" class="space-y-3.5 text-sm">
-                    @csrf
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Manga Series</label>
-                        <select name="title_id" required class="glass-input text-sm">
-                            <option value="">Choose series...</option>
-                            @foreach ($mangaTitles as $mt)
-                                <option value="{{ $mt->id }}">{{ $mt->title }} {{ $mt->volumes_total ? "({$mt->volumes_total} vols)" : '' }}</option>
+                        <label for="shelf-volume-number" class="field-label">Volume #</label>
+                        <input id="shelf-volume-number" type="number" name="volume_number" min="1" required value="1" class="glass-input text-sm">
+                        <x-field-error name="volume_number" />
+                    </div>
+                    <div>
+                        <label for="shelf-edition" class="field-label">Edition</label>
+                        <input id="shelf-edition" type="text" name="edition" value="Standard" placeholder="Standard, Deluxe, Omnibus" class="glass-input text-sm">
+                        <x-field-error name="edition" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="shelf-condition" class="field-label">Condition</label>
+                        <select id="shelf-condition" name="condition" class="glass-input text-sm">
+                            @foreach (\App\Enums\VolumeCondition::cases() as $c)
+                                <option value="{{ $c->value }}" @selected($c === \App\Enums\VolumeCondition::NearMint)>{{ $c->label() }}</option>
+                            @endforeach
+                        </select>
+                        <x-field-error name="condition" />
+                    </div>
+                    <div>
+                        <label for="shelf-loan-status" class="field-label">Loan Status</label>
+                        <select id="shelf-loan-status" name="loan_status" class="glass-input text-sm">
+                            @foreach (\App\Enums\LoanStatus::cases() as $ls)
+                                <option value="{{ $ls->value }}">{{ $ls->label() }}</option>
+                            @endforeach
+                        </select>
+                        <x-field-error name="loan_status" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="shelf-purchase-date" class="field-label">Purchase Date</label>
+                        <input id="shelf-purchase-date" type="date" name="purchase_date" class="glass-input text-sm">
+                        <x-field-error name="purchase_date" />
+                    </div>
+                    <div>
+                        <label for="shelf-price" class="field-label">Price</label>
+                        <input id="shelf-price" type="number" step="0.01" min="0" name="price" placeholder="12.99" class="glass-input text-sm">
+                        <x-field-error name="price" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="shelf-counterparty-name" class="field-label">Loan Person (optional)</label>
+                        <input id="shelf-counterparty-name" type="text" name="counterparty_name" placeholder="Friend's name" class="glass-input text-sm">
+                        <x-field-error name="counterparty_name" />
+                    </div>
+                    <div>
+                        <label for="shelf-loan-date" class="field-label">Loan Date</label>
+                        <input id="shelf-loan-date" type="date" name="loan_date" class="glass-input text-sm">
+                        <x-field-error name="loan_date" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="addOpen = false" class="glass-btn">Cancel</button>
+                    <button type="submit" class="glass-btn-primary">Add to Shelf</button>
+                </div>
+            </form>
+        </x-modal>
+
+        {{-- Edit Volume Modal (one shared dialog, filled from the tile that opened it) --}}
+        <x-modal show="editOpen" title-expr="'Edit Vol. ' + editing.volume_number" max-width="max-w-lg">
+            <form :action="editing.url" method="POST" class="space-y-3.5 text-sm">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="title_id" :value="editing.title_id">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-volume-number" class="field-label">Volume #</label>
+                        <input id="edit-volume-number" type="number" name="volume_number" x-model="editing.volume_number" min="1" required class="glass-input text-sm">
+                    </div>
+                    <div>
+                        <label for="edit-edition" class="field-label">Edition</label>
+                        <input id="edit-edition" type="text" name="edition" x-model="editing.edition" class="glass-input text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-condition" class="field-label">Condition</label>
+                        <select id="edit-condition" name="condition" x-model="editing.condition" class="glass-input text-sm">
+                            @foreach (\App\Enums\VolumeCondition::cases() as $c)
+                                <option value="{{ $c->value }}">{{ $c->label() }}</option>
                             @endforeach
                         </select>
                     </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Volume #</label>
-                            <input type="number" name="volume_number" min="1" required value="1" class="glass-input text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Edition</label>
-                            <input type="text" name="edition" value="Standard" placeholder="Standard, Deluxe, Omnibus" class="glass-input text-sm">
-                        </div>
+                    <div>
+                        <label for="edit-loan-status" class="field-label">Loan Status</label>
+                        <select id="edit-loan-status" name="loan_status" x-model="editing.loan_status" class="glass-input text-sm">
+                            @foreach (\App\Enums\LoanStatus::cases() as $ls)
+                                <option value="{{ $ls->value }}">{{ $ls->label() }}</option>
+                            @endforeach
+                        </select>
                     </div>
+                </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Condition</label>
-                            <select name="condition" class="glass-input text-sm">
-                                @foreach (\App\Enums\VolumeCondition::cases() as $c)
-                                    <option value="{{ $c->value }}" @selected($c === \App\Enums\VolumeCondition::NearMint)>{{ $c->label() }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Loan Status</label>
-                            <select name="loan_status" class="glass-input text-sm">
-                                @foreach (\App\Enums\LoanStatus::cases() as $ls)
-                                    <option value="{{ $ls->value }}">{{ $ls->label() }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-purchase-date" class="field-label">Purchase Date</label>
+                        <input id="edit-purchase-date" type="date" name="purchase_date" x-model="editing.purchase_date" class="glass-input text-sm">
                     </div>
+                    <div>
+                        <label for="edit-price" class="field-label">Price</label>
+                        <input id="edit-price" type="number" step="0.01" min="0" name="price" x-model="editing.price" class="glass-input text-sm">
+                    </div>
+                </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Purchase Date</label>
-                            <input type="date" name="purchase_date" class="glass-input text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Price</label>
-                            <input type="number" step="0.01" min="0" name="price" placeholder="12.99" class="glass-input text-sm">
-                        </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-counterparty-name" class="field-label">Loan Person (optional)</label>
+                        <input id="edit-counterparty-name" type="text" name="counterparty_name" x-model="editing.counterparty_name" class="glass-input text-sm">
                     </div>
+                    <div>
+                        <label for="edit-loan-date" class="field-label">Loan Date</label>
+                        <input id="edit-loan-date" type="date" name="loan_date" x-model="editing.loan_date" class="glass-input text-sm">
+                    </div>
+                </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Loan Person (optional)</label>
-                            <input type="text" name="counterparty_name" placeholder="Friend's name" class="glass-input text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Loan Date</label>
-                            <input type="date" name="loan_date" class="glass-input text-sm">
-                        </div>
-                    </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="editOpen = false" class="glass-btn">Cancel</button>
+                    <button type="submit" class="glass-btn-primary">Save</button>
+                </div>
+            </form>
 
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" @click="addOpen = false" class="glass-btn">Cancel</button>
-                        <button type="submit" class="glass-btn-primary">Add to Shelf</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+            <form :action="editing.deleteUrl" method="POST" class="mt-4 pt-4 border-t border-white/15">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="glass-btn text-xs text-rose-200 hover:bg-rose-500/25">Remove this volume from the shelf</button>
+            </form>
+        </x-modal>
     </div>
 @endsection

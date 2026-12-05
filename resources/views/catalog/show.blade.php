@@ -206,72 +206,81 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Status</label>
-                                    <select name="status" class="glass-input text-sm">
+                                    <label for="entry-status" class="field-label">Status</label>
+                                    <select id="entry-status" name="status" class="glass-input text-sm">
                                         @foreach (\App\Enums\LibraryStatus::forMediaType($title->media_type) as $st)
                                             <option value="{{ $st->value }}" @selected($userEntry->status === $st)>{{ $st->label() }}</option>
                                         @endforeach
                                     </select>
+                                    <x-field-error name="status" />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Rating (1 - 10)</label>
-                                    <select name="rating" class="glass-input text-sm">
+                                    <label for="entry-rating" class="field-label">Rating (1 - 10)</label>
+                                    <select id="entry-rating" name="rating" class="glass-input text-sm">
                                         <option value="">Unrated</option>
                                         @for ($r = 10; $r >= 1; $r--)
                                             <option value="{{ $r }}" @selected((int) $userEntry->rating === $r)>{{ $r }} / 10</option>
                                         @endfor
                                     </select>
+                                    <x-field-error name="rating" />
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 @if ($title->media_type->supportsAnime())
                                     <div>
-                                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">
+                                        <label for="entry-episodes-watched" class="field-label">
                                             Episodes {{ $title->episodes_total ? '(max ' . $title->episodes_total . ')' : '' }}
                                         </label>
-                                        <input type="number" name="episodes_watched" min="0" @if($title->episodes_total) max="{{ $title->episodes_total }}" @endif value="{{ $userEntry->episodes_watched }}" class="glass-input text-sm">
+                                        <input id="entry-episodes-watched" type="number" name="episodes_watched" min="0" @if($title->episodes_total) max="{{ $title->episodes_total }}" @endif value="{{ $userEntry->episodes_watched }}" class="glass-input text-sm">
+                                        <x-field-error name="episodes_watched" />
                                     </div>
                                 @endif
                                 @if ($title->media_type->supportsManga())
                                     <div>
-                                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">
+                                        <label for="entry-chapters-read" class="field-label">
                                             Chapters {{ $title->chapters_total ? '(max ' . $title->chapters_total . ')' : '' }}
                                         </label>
-                                        <input type="number" name="chapters_read" min="0" @if($title->chapters_total) max="{{ $title->chapters_total }}" @endif value="{{ $userEntry->chapters_read }}" class="glass-input text-sm">
+                                        <input id="entry-chapters-read" type="number" name="chapters_read" min="0" @if($title->chapters_total) max="{{ $title->chapters_total }}" @endif value="{{ $userEntry->chapters_read }}" class="glass-input text-sm">
+                                        <x-field-error name="chapters_read" />
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">
+                                        <label for="entry-volumes-read" class="field-label">
                                             Volumes {{ $title->volumes_total ? '(max ' . $title->volumes_total . ')' : '' }}
                                         </label>
-                                        <input type="number" name="volumes_read" min="0" @if($title->volumes_total) max="{{ $title->volumes_total }}" @endif value="{{ $userEntry->volumes_read }}" class="glass-input text-sm">
+                                        <input id="entry-volumes-read" type="number" name="volumes_read" min="0" @if($title->volumes_total) max="{{ $title->volumes_total }}" @endif value="{{ $userEntry->volumes_read }}" class="glass-input text-sm">
+                                        <x-field-error name="volumes_read" />
                                     </div>
                                 @endif
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Started On</label>
-                                    <input type="date" name="started_on" value="{{ $userEntry->started_on?->format('Y-m-d') }}" class="glass-input text-sm">
+                                    <label for="entry-started-on" class="field-label">Started On</label>
+                                    <input id="entry-started-on" type="date" name="started_on" value="{{ $userEntry->started_on?->format('Y-m-d') }}" class="glass-input text-sm">
+                                    <x-field-error name="started_on" />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Completed On</label>
-                                    <input type="date" name="completed_on" value="{{ $userEntry->completed_on?->format('Y-m-d') }}" class="glass-input text-sm">
+                                    <label for="entry-completed-on" class="field-label">Completed On</label>
+                                    <input id="entry-completed-on" type="date" name="completed_on" value="{{ $userEntry->completed_on?->format('Y-m-d') }}" class="glass-input text-sm">
+                                    <x-field-error name="completed_on" />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Backlog Priority</label>
-                                    <select name="priority" class="glass-input text-sm">
+                                    <label for="entry-priority" class="field-label">Backlog Priority</label>
+                                    <select id="entry-priority" name="priority" class="glass-input text-sm">
                                         <option value="">None</option>
                                         @foreach (\App\Enums\PriorityLevel::cases() as $prio)
                                             <option value="{{ $prio->value }}" @selected($userEntry->priority === $prio)>{{ $prio->label() }}</option>
                                         @endforeach
                                     </select>
+                                    <x-field-error name="priority" />
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Personal Tags (comma separated)</label>
-                                <input type="text" name="tags" value="{{ $userEntry->tags->pluck('name')->implode(', ') }}" placeholder="masterpiece, marathon, cozy" class="glass-input text-sm">
+                                <label for="entry-tags" class="field-label">Personal Tags (comma separated)</label>
+                                <input id="entry-tags" type="text" name="tags" value="{{ $userEntry->tags->pluck('name')->implode(', ') }}" placeholder="masterpiece, marathon, cozy" class="glass-input text-sm">
+                                <x-field-error name="tags" />
                             </div>
 
                             <x-toggle name="is_favorite" :checked="$userEntry->is_favorite" label="Mark as Favorite" description="Feature this title among your favorites." />
@@ -325,22 +334,19 @@
                     </div>
 
                     {{-- Confirm Remove Modal --}}
-                    <div x-show="confirmRemove" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-                        <div @click.outside="confirmRemove = false" class="glass-strong max-w-md w-full p-6">
-                            <h3 class="text-lg font-bold">Remove from Library?</h3>
-                            <p class="text-sm opacity-85 mt-2">
-                                Removing <strong>{{ $title->title }}</strong> deletes its progress logs and library tags, while keeping your journal entries, reviews, and collections intact.
-                            </p>
-                            <div class="flex items-center justify-end gap-2 mt-5">
-                                <button type="button" @click="confirmRemove = false" class="glass-btn">Cancel</button>
-                                <form action="{{ route('library.destroy', $userEntry) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="glass-btn bg-rose-500/35 border-rose-300/60">Confirm Removal</button>
-                                </form>
-                            </div>
+                    <x-modal show="confirmRemove" title="Remove from Library?">
+                        <p class="text-sm opacity-85">
+                            Removing <strong>{{ $title->title }}</strong> deletes its progress logs and library tags, while keeping your journal entries, reviews, and collections intact.
+                        </p>
+                        <div class="flex items-center justify-end gap-2 mt-5">
+                            <button type="button" @click="confirmRemove = false" class="glass-btn">Cancel</button>
+                            <form action="{{ route('library.destroy', $userEntry) }}" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="glass-btn bg-rose-500/35 border-rose-300/60">Confirm Removal</button>
+                            </form>
                         </div>
-                    </div>
+                    </x-modal>
                 @endif
             @endguest
         </div>

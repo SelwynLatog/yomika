@@ -129,7 +129,7 @@
                                         title="Toggle favorite">♥</button>
 
                                 <div class="poster-hover-strip">
-                                    <a href="{{ route('catalog.show', $entry->title->slug) }}" class="block text-xs font-bold line-clamp-2 hover:underline">
+                                    <a href="{{ route('catalog.show', $entry->title->slug) }}" class="poster-strip-title block text-xs font-bold line-clamp-2 hover:underline">
                                         {{ $entry->title->title }}
                                     </a>
                                     <div class="flex items-center justify-between text-[11px] mt-1.5">

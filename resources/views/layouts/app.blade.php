@@ -56,7 +56,7 @@
     <div class="wallpaper-scrim" aria-hidden="true"></div>
 
     {{-- Flash Toasts --}}
-    <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+    <div role="status" aria-live="polite" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         @if (session('toast'))
             <div x-data="{ open: true }" x-init="setTimeout(() => open = false, 4500)" x-show="open" x-transition
                  class="glass-strong px-4 py-3 flex items-center justify-between gap-3 pointer-events-auto text-sm font-medium">
@@ -294,10 +294,10 @@
             </header>
 
             {{-- Page Body --}}
-            <main class="p-4 sm:p-7 relative z-10">
+            <main class="p-4 sm:p-7">
                 @if ($errors->any())
                     <div class="glass-card border-rose-400/50 bg-rose-500/15 p-4 mb-5 text-sm">
-                        <div class="font-bold mb-1">Please review the highlighted fields:</div>
+                        <div class="font-bold mb-1">We couldn't save that. Please fix the following:</div>
                         <ul class="list-disc list-inside space-y-0.5 opacity-90">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
@@ -419,63 +419,51 @@
 
     {{-- Global Quick-Add to Library Modal --}}
     @auth
-        <div x-show="quickAdd.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35">
-            <div @click.outside="quickAdd.open = false" class="glass-strong w-full max-w-md p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold truncate" x-text="'Add ' + quickAdd.titleName"></h3>
-                    <button type="button" @click="quickAdd.open = false" class="glass-icon-btn" aria-label="Close">&times;</button>
+        <x-modal show="quickAdd.open" title-expr="'Add ' + quickAdd.titleName">
+            <form action="{{ route('library.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <input type="hidden" name="title_id" :value="quickAdd.titleId">
+                <div>
+                    <label for="modal-status" class="field-label">Status</label>
+                    <select id="modal-status" name="status" x-model="quickAdd.status" class="glass-input">
+                        <template x-for="opt in quickAddOptions()" :key="opt.value">
+                            <option :value="opt.value" x-text="opt.label"></option>
+                        </template>
+                    </select>
                 </div>
-                <form action="{{ route('library.store') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <input type="hidden" name="title_id" :value="quickAdd.titleId">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1.5">Status</label>
-                        <select name="status" x-model="quickAdd.status" class="glass-input">
-                            <template x-for="opt in quickAddOptions()" :key="opt.value">
-                                <option :value="opt.value" x-text="opt.label"></option>
-                            </template>
-                        </select>
-                    </div>
-                    <div x-show="quickAdd.status === 'plan_to_watch' || quickAdd.status === 'plan_to_read'">
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1.5">Backlog Priority</label>
-                        <select name="priority" class="glass-input">
-                            <option value="">No priority</option>
-                            <option value="high">High</option>
-                            <option value="medium">Medium</option>
-                            <option value="low">Low</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" @click="quickAdd.open = false" class="glass-btn">Cancel</button>
-                        <button type="submit" class="glass-btn-primary">Save to Library</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div x-show="quickAdd.status === 'plan_to_watch' || quickAdd.status === 'plan_to_read'">
+                    <label for="modal-priority" class="field-label">Backlog Priority</label>
+                    <select id="modal-priority" name="priority" class="glass-input">
+                        <option value="">No priority</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" @click="quickAdd.open = false" class="glass-btn">Cancel</button>
+                    <button type="submit" class="glass-btn-primary">Save to Library</button>
+                </div>
+            </form>
+        </x-modal>
 
         {{-- Global Report Modal --}}
-        <div x-show="reportModal.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35">
-            <div @click.outside="reportModal.open = false" class="glass-strong w-full max-w-md p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold">Report Content</h3>
-                    <button type="button" @click="reportModal.open = false" class="glass-icon-btn" aria-label="Close">&times;</button>
+        <x-modal show="reportModal.open" title="Report Content">
+            <p class="text-xs opacity-80 mb-3" x-text="'Reporting: ' + reportModal.label"></p>
+            <form action="{{ route('reports.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <input type="hidden" name="reportable_type" :value="reportModal.type">
+                <input type="hidden" name="reportable_id" :value="reportModal.id">
+                <div>
+                    <label for="modal-reason" class="field-label">Reason</label>
+                    <textarea id="modal-reason" name="reason" rows="3" required minlength="5" placeholder="Describe the issue (spoilers unmarked, spam, inaccurate info...)" class="glass-input"></textarea>
                 </div>
-                <p class="text-xs opacity-80 mb-3" x-text="'Reporting: ' + reportModal.label"></p>
-                <form action="{{ route('reports.store') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <input type="hidden" name="reportable_type" :value="reportModal.type">
-                    <input type="hidden" name="reportable_id" :value="reportModal.id">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider opacity-75 mb-1.5">Reason</label>
-                        <textarea name="reason" rows="3" required minlength="5" placeholder="Describe the issue (spoilers unmarked, spam, inaccurate info...)" class="glass-input"></textarea>
-                    </div>
-                    <div class="flex items-center justify-end gap-2">
-                        <button type="button" @click="reportModal.open = false" class="glass-btn">Cancel</button>
-                        <button type="submit" class="glass-btn-primary">Submit Report</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" @click="reportModal.open = false" class="glass-btn">Cancel</button>
+                    <button type="submit" class="glass-btn-primary">Submit Report</button>
+                </div>
+            </form>
+        </x-modal>
     @endauth
 
     <script>

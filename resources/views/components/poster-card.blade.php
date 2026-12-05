@@ -43,7 +43,7 @@
 
         {{-- Hover Strip (ONLY this small strip blurs) --}}
         <div class="poster-hover-strip">
-            <a href="{{ route('catalog.show', $title->slug) }}" class="block text-xs font-bold leading-snug line-clamp-2 hover:underline">
+            <a href="{{ route('catalog.show', $title->slug) }}" class="poster-strip-title block text-xs font-bold leading-snug line-clamp-2 hover:underline">
                 {{ $title->title }}
             </a>
 

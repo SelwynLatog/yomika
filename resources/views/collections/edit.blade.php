@@ -14,13 +14,15 @@
             @method('PUT')
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Collection Name</label>
-                <input type="text" name="name" value="{{ old('name', $collection->name) }}" required class="glass-input">
+                <label for="collection-name" class="field-label">Collection Name</label>
+                <input id="collection-name" type="text" name="name" value="{{ old('name', $collection->name) }}" required class="glass-input">
+                <x-field-error name="name" />
             </div>
 
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Description</label>
-                <textarea name="description" rows="3" class="glass-input">{{ old('description', $collection->description) }}</textarea>
+                <label for="collection-description" class="field-label">Description</label>
+                <textarea id="collection-description" name="description" rows="3" class="glass-input">{{ old('description', $collection->description) }}</textarea>
+                <x-field-error name="description" />
             </div>
 
             <x-toggle name="is_public" :checked="old('is_public', $collection->is_public)" label="Public Collection" description="Visible at /c/{{ $collection->slug }}." />
