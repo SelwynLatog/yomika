@@ -9,9 +9,17 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
+    /**
+     * Demo accounts with published passwords: only for local development and tests, and never
+     * overwritten, so re-seeding cannot reset a password that was changed.
+     */
     public function run(): void
     {
-        User::query()->updateOrCreate(
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        User::query()->firstOrCreate(
             ['username' => 'admin'],
             [
                 'name' => 'Admin',
@@ -30,11 +38,11 @@ class UserSeeder extends Seeder
             ]
         );
 
-        User::query()->updateOrCreate(
+        User::query()->firstOrCreate(
             ['username' => 'selwatch'],
             [
                 'name' => 'Selwatch',
-                'email' => 'selwatch@gmail.com',
+                'email' => 'selwatch@yomika.test',
                 'email_verified_at' => now(),
                 'password' => Hash::make('1234'),
                 'role' => UserRole::User,

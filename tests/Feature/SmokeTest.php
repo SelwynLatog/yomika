@@ -109,7 +109,7 @@ class SmokeTest extends TestCase
         $selwatch->update(['is_suspended' => true]);
 
         $blocked = $this->post(route('login.store'), [
-            'login' => 'selwatch@gmail.com',
+            'login' => 'selwatch@yomika.test',
             'password' => '1234',
         ]);
 

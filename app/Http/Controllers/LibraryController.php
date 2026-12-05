@@ -100,17 +100,25 @@ class LibraryController extends Controller
         $title = Title::query()->findOrFail($request->integer('title_id'));
         $status = LibraryStatus::from($request->string('status')->value());
 
+        $existing = LibraryEntry::query()->forUser($user)->where('title_id', $title->id)->first();
+        if ($existing) {
+            $message = "{$title->title} is already in your library ({$existing->status->label()}).";
+
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $message], 409)
+                : back()->with('toast', ['type' => 'info', 'message' => $message]);
+        }
+
         $entry = DB::transaction(function () use ($user, $title, $status, $request, $activityLogger) {
-            $entry = LibraryEntry::query()->updateOrCreate(
-                ['user_id' => $user->id, 'title_id' => $title->id],
-                [
-                    'status' => $status,
-                    'priority' => $request->input('priority'),
-                    'started_on' => $status->isInProgress() ? today() : null,
-                    'completed_on' => $status === LibraryStatus::Completed ? today() : null,
-                    'last_progress_at' => now(),
-                ]
-            );
+            $entry = LibraryEntry::query()->create([
+                'user_id' => $user->id,
+                'title_id' => $title->id,
+                'status' => $status,
+                'priority' => $request->input('priority'),
+                'started_on' => $status->isInProgress() ? today() : null,
+                'completed_on' => $status === LibraryStatus::Completed ? today() : null,
+                'last_progress_at' => now(),
+            ]);
 
             $activityLogger->log(
                 $user,
@@ -237,7 +245,7 @@ class LibraryController extends Controller
         $activityLogger->log(
             $request->user(),
             $libraryEntry->is_favorite ? 'favorited' : 'unfavorited',
-            ($libraryEntry->is_favorite ? 'Marked ' : 'Removed favorite on ') . $titleName,
+            ($libraryEntry->is_favorite ? 'Marked ' : 'Removed favorite on ').$titleName,
             $libraryEntry->title ?? $libraryEntry
         );
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CollectionRequest;
 use App\Models\Collection;
+use App\Models\LibraryEntry;
 use App\Models\Title;
 use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
@@ -71,12 +72,16 @@ class CollectionController extends Controller
         return view('collections.show', compact('collection'));
     }
 
-    public function publicShow(Collection $collection): View
+    public function publicShow(Request $request, Collection $collection): View
     {
         $this->authorize('view', $collection);
         $collection->load(['user', 'titles.genres']);
 
-        return view('collections.public', compact('collection'));
+        $userLibraryMap = $request->user()
+            ? LibraryEntry::query()->forUser($request->user())->whereIn('title_id', $collection->titles->pluck('id'))->get()->keyBy('title_id')
+            : collect();
+
+        return view('collections.public', compact('collection', 'userLibraryMap'));
     }
 
     public function edit(Collection $collection): View

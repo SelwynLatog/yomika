@@ -60,7 +60,7 @@ YOMIKA is a Laravel 13 web platform for cataloging anime and manga, organizing p
 | Role  | Name     | Username   | Email                | Password   |
 |-------|----------|------------|----------------------|------------|
 | Admin | Admin    | `admin`    | `admin@yomika.test`  | `password` |
-| User  | Selwatch | `selwatch` | `selwatch@gmail.com` | `1234`     |
+| User  | Selwatch | `selwatch` | `selwatch@yomika.test` | `1234`     |
 
 > Note: The first seeded admin (`admin`) cannot be deleted, demoted, or suspended.
 

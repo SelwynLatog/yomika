@@ -25,13 +25,6 @@ class LoginController extends Controller
 
         $login = trim((string) $request->input('login'));
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        $user = User::query()->where($field, $login)->first();
-
-        if ($user && $user->is_suspended) {
-            return back()
-                ->withInput($request->only('login', 'remember'))
-                ->withErrors(['login' => 'Your account has been suspended by an administrator.']);
-        }
 
         $credentials = [
             $field => $login,
@@ -47,10 +40,20 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($request->throttleKey());
-        $request->session()->regenerate();
 
         /** @var User $authenticated */
         $authenticated = Auth::user();
+
+        // Suspension is only revealed to someone who knows the password.
+        if ($authenticated->is_suspended) {
+            Auth::logout();
+
+            return back()
+                ->withInput($request->only('login', 'remember'))
+                ->withErrors(['login' => 'Your account has been suspended by an administrator.']);
+        }
+
+        $request->session()->regenerate();
         $authenticated->forceFill(['last_login_at' => now()])->save();
 
         $activityLogger->log($authenticated, 'login', 'Signed in to YOMIKA.');
