@@ -271,7 +271,44 @@ class StatsService
             'journal_entries_total' => JournalEntry::query()->count(),
             'open_reports_count' => Report::query()->where('status', ReportStatus::Open->value)->count(),
             'recent_activity' => ActivityLog::query()->with('user')->latest('created_at')->limit(10)->get(),
+            'community_trend' => $this->communityTrend(),
+            'most_tracked' => Title::query()
+                ->withCount('libraryEntries')
+                ->withAvg('libraryEntries', 'rating')
+                ->orderByDesc('library_entries_count')
+                ->limit(5)
+                ->get(),
         ];
+    }
+
+    /**
+     * New members, progress updates and public reviews per month over the past year. Dates are
+     * bucketed in PHP so the queries stay portable across MySQL and SQLite.
+     *
+     * @return array<int, array{label: string, new_members: int, progress_updates: int, reviews: int}>
+     */
+    protected function communityTrend(): array
+    {
+        $start = now()->startOfMonth()->subMonths(11);
+        $months = [];
+        for ($i = 0; $i < 12; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $months[$month->format('Y-m')] = ['label' => $month->format('M'), 'new_members' => 0, 'progress_updates' => 0, 'reviews' => 0];
+        }
+
+        $sources = [
+            'new_members' => User::query()->where('created_at', '>=', $start)->pluck('created_at'),
+            'progress_updates' => ProgressLog::query()->where('logged_at', '>=', $start)->pluck('logged_at'),
+            'reviews' => JournalEntry::query()->publicReviews()->where('created_at', '>=', $start)->pluck('created_at'),
+        ];
+
+        foreach ($sources as $series => $dates) {
+            foreach ($dates as $date) {
+                $months[Carbon::parse($date)->format('Y-m')][$series]++;
+            }
+        }
+
+        return array_values($months);
     }
 
     /**

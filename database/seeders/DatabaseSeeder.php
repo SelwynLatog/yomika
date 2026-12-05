@@ -16,8 +16,14 @@ class DatabaseSeeder extends Seeder
 
         $this->call([UserSeeder::class, LibrarySeeder::class]);
 
-        if (! app()->runningUnitTests() && file_exists(database_path('data/catalog_extra.json'))) {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        if (file_exists(database_path('data/catalog_extra.json'))) {
             $this->call(CatalogExtraSeeder::class);
         }
+
+        $this->call(CommunitySeeder::class);
     }
 }
