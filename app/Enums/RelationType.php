@@ -35,18 +35,6 @@ enum RelationType: string
         };
     }
 
-    public function inverseLabel(): string
-    {
-        return match ($this) {
-            self::Sequel => 'Prequel',
-            self::Prequel => 'Sequel',
-            self::Adaptation => 'Adaptation',
-            self::SpinOff => 'Parent Story / Spin-off',
-            self::SideStory => 'Main Story / Side Story',
-            self::Alternative => 'Alternative',
-        };
-    }
-
     public static function values(): array
     {
         return array_column(self::cases(), 'value');

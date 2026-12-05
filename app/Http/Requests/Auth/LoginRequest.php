@@ -10,13 +10,6 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
-    protected function prepareForValidation(): void
-    {
-        if (! $this->has('login') && $this->filled('email')) {
-            $this->merge(['login' => $this->input('email')]);
-        }
-    }
-
     /**
      * @return array<string, mixed>
      */

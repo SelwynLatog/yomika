@@ -77,11 +77,6 @@ class User extends Authenticatable
         return $this->hasMany(JournalEntry::class);
     }
 
-    public function physicalVolumes(): HasMany
-    {
-        return $this->hasMany(PhysicalVolume::class);
-    }
-
     public function reports(): HasMany
     {
         return $this->hasMany(Report::class, 'reporter_id');

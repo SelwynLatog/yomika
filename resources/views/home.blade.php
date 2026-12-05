@@ -77,7 +77,7 @@
             <h2 id="home-summary-heading" class="text-lg sm:text-xl font-bold mb-3.5">Your Library</h2>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <a href="{{ route('library.index') }}" class="block"><x-stat-card title="In Library" :value="$summary['library']" class="h-full" /></a>
-                <a href="#in-progress" class="block"><x-stat-card title="In Progress" :value="$summary['in_progress']" subtitle="Watching &amp; reading" class="h-full" /></a>
+                <a href="#in-progress" class="block"><x-stat-card title="In Progress" :value="$summary['in_progress']" subtitle="Watching and reading" class="h-full" /></a>
                 <a href="{{ route('backlog.index') }}" class="block"><x-stat-card title="Backlog" :value="$summary['backlog']" subtitle="Planned titles" class="h-full" /></a>
                 <a href="{{ route('stats.index') }}" class="block"><x-stat-card title="Completed {{ now()->year }}" :value="$summary['completed_this_year']" :accent="true" class="h-full" /></a>
             </div>
