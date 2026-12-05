@@ -162,7 +162,7 @@
                                    @mouseenter="activeIndex = idx"
                                    :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
                                    class="flex items-center gap-3 p-2 rounded-xl transition">
-                                    <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
+                                    <img loading="lazy" decoding="async" :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
                                     <div class="min-w-0 flex-1">
                                         <div class="font-semibold text-sm truncate" x-text="item.title"></div>
                                         <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>
@@ -228,7 +228,7 @@
                         <div class="relative" x-data="{ open: false }">
                             <button type="button" @click="open = !open"
                                     class="glass-btn !py-1.5 !pl-2.5 !pr-3.5 flex items-center gap-2.5">
-                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover border border-white/45 shrink-0">
+                                <img loading="lazy" decoding="async" src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover border border-white/45 shrink-0">
                                 <span class="text-sm font-semibold hidden xl:inline">{{ auth()->user()->name }}</span>
                                 <svg class="w-3.5 h-3.5 opacity-85" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -334,7 +334,7 @@
                  class="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-lg px-2">
                 <div class="glass-pill continue-pill px-3 py-2 flex items-center gap-3">
                     <a href="{{ route('catalog.show', $cTitle->slug) }}" class="shrink-0">
-                        <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow-sm">
+                        <img loading="lazy" decoding="async" src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-10 h-14 object-cover rounded-xl border border-white/30 shadow-sm">
                     </a>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-2">

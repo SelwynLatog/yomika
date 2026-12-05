@@ -22,7 +22,7 @@
                     <div class="flex items-center gap-3 min-w-0">
                         @if ($t)
                             <a href="{{ route('catalog.show', $t->slug) }}" class="shrink-0">
-                                <img src="{{ $t->cover_url }}" alt="{{ $t->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25">
+                                <img loading="lazy" decoding="async" src="{{ $t->cover_url }}" alt="{{ $t->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25">
                             </a>
                         @endif
                         <div class="min-w-0">

@@ -122,6 +122,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/titles/{title}/edit', [AdminTitleController::class, 'edit'])->name('titles.edit');
     Route::put('/titles/{title}', [AdminTitleController::class, 'update'])->name('titles.update');
     Route::delete('/titles/{title}', [AdminTitleController::class, 'destroy'])->name('titles.destroy');
+    Route::post('/titles/{title}/restore', [AdminTitleController::class, 'restore'])->withTrashed()->name('titles.restore');
     Route::post('/titles/{title}/relations', [AdminTitleController::class, 'storeRelation'])->name('titles.relations.store');
     Route::delete('/titles/{title}/relations/{titleRelation}', [AdminTitleController::class, 'destroyRelation'])->name('titles.relations.destroy');
 

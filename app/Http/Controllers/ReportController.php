@@ -25,6 +25,10 @@ class ReportController extends Controller
 
         $subject = $modelClass::query()->findOrFail($request->integer('reportable_id'));
 
+        if (! $subject instanceof Title) {
+            $this->authorize('view', $subject);
+        }
+
         if (isset($subject->user_id) && (int) $subject->user_id === (int) $user->id) {
             return back()->with('toast', ['type' => 'error', 'message' => 'You cannot report your own content.']);
         }

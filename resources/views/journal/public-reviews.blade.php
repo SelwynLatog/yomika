@@ -49,7 +49,7 @@
                     <div class="flex items-start gap-4 mt-3">
                         @if ($review->title)
                             <a href="{{ route('catalog.show', $review->title->slug) }}" class="shrink-0">
-                                <img src="{{ $review->title->cover_url }}" alt="{{ $review->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
+                                <img loading="lazy" decoding="async" src="{{ $review->title->cover_url }}" alt="{{ $review->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
                         @endif
                         <div class="min-w-0 flex-1">

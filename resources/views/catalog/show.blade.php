@@ -14,7 +14,7 @@
         {{-- Title Hero --}}
         <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 mb-7 items-start">
             <div class="poster-card max-w-[220px] mx-auto md:mx-0 w-full">
-                <img src="{{ $title->cover_url }}" alt="{{ $title->title }}">
+                <img loading="eager" fetchpriority="high" src="{{ $title->cover_url }}" alt="{{ $title->title }}">
             </div>
 
             <div class="min-w-0">
@@ -171,7 +171,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($relatedTitles as $rel)
                         <a href="{{ route('catalog.show', $rel->title->slug) }}" class="glass-card p-3.5 flex items-center gap-3.5 hover:bg-white/20 transition">
-                            <img src="{{ $rel->title->cover_url }}" alt="{{ $rel->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow-sm shrink-0">
+                            <img loading="lazy" decoding="async" src="{{ $rel->title->cover_url }}" alt="{{ $rel->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow-sm shrink-0">
                             <div class="min-w-0">
                                 <span class="glass-badge mb-1.5">{{ $rel->label }}</span>
                                 <div class="font-bold text-sm line-clamp-2">{{ $rel->title->title }}</div>
@@ -296,7 +296,10 @@
 
                         <div class="space-y-4">
                             <div class="glass-card p-5">
-                                <h3 class="text-base font-bold mb-3">Progress History</h3>
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="text-base font-bold">Recent Progress</h3>
+                                    <a href="{{ route('progress.history') }}" class="text-xs font-semibold underline opacity-80 hover:opacity-100">Full history</a>
+                                </div>
                                 @if ($userEntry->progressLogs->isEmpty())
                                     <p class="text-xs opacity-75">No progress changes logged yet.</p>
                                 @else

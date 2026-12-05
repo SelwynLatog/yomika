@@ -28,8 +28,15 @@ class LibraryController extends Controller
         $user = $request->user();
         $perPage = max(12, min(60, (int) Setting::getValue('items_per_page', '24')));
 
+        $view = in_array($request->input('view'), ['grid', 'list'], true)
+            ? $request->input('view')
+            : $request->session()->get('library_view', 'grid');
+        $request->session()->put('library_view', $view);
+
+        // Entries on archived (soft-deleted) titles are left out of both the counts and the list.
         $statusCounts = LibraryEntry::query()
             ->forUser($user)
+            ->has('title')
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status')
@@ -39,6 +46,7 @@ class LibraryController extends Controller
 
         $query = LibraryEntry::query()
             ->forUser($user)
+            ->has('title')
             ->with(['title.genres', 'tags']);
 
         $activeStatus = $request->input('status', 'all');
@@ -89,6 +97,7 @@ class LibraryController extends Controller
             'statusCounts',
             'totalCount',
             'activeStatus',
+            'view',
             'sort',
             'tags'
         ));

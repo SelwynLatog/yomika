@@ -22,7 +22,7 @@
                 <h2 class="text-base font-bold">Profile Details</h2>
 
                 <div class="flex items-center gap-4">
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-white/40 shadow-sm">
+                    <img loading="lazy" decoding="async" src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border border-white/40 shadow-sm">
                     <div>
                         <label for="account-avatar" class="field-label">Avatar Image</label>
                         <input id="account-avatar" type="file" name="avatar" accept="image/*" class="text-xs">
@@ -210,7 +210,7 @@
                                         @click="cfg.wallpaperUrl = @js($wp['url']); sync()"
                                         class="rounded-2xl overflow-hidden border-2 transition text-left"
                                         :class="(cfg.wallpaperUrl || window.__yomikaServerWallpaper) === @js($wp['url']) ? 'border-accent' : 'border-white/25 opacity-85 hover:opacity-100'">
-                                    <img src="{{ $wp['url'] }}" alt="{{ $wp['filename'] }}" class="w-full h-24 object-cover">
+                                    <img loading="lazy" decoding="async" src="{{ $wp['url'] }}" alt="{{ $wp['filename'] }}" class="w-full h-24 object-cover">
                                     <div class="px-2.5 py-1.5 text-xs font-semibold truncate bg-black/35 text-white">{{ $wp['filename'] }}</div>
                                 </button>
                             @endforeach

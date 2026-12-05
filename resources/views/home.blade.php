@@ -65,7 +65,7 @@
                 </div>
 
                 <a href="{{ route('catalog.show', $heroTitle->slug) }}" class="poster-card w-44 md:w-full mx-auto">
-                    <img src="{{ $heroTitle->cover_url }}" alt="{{ $heroTitle->title }}">
+                    <img loading="eager" fetchpriority="high" src="{{ $heroTitle->cover_url }}" alt="{{ $heroTitle->title }}">
                 </a>
             </div>
         </section>
@@ -102,7 +102,7 @@
                             @endphp
                             <div class="glass-card p-3 flex items-center gap-3.5">
                                 <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0">
-                                    <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
+                                    <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                                 </a>
                                 <div class="min-w-0 flex-1">
                                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="font-bold text-sm truncate block hover:underline">
@@ -132,7 +132,7 @@
                 @foreach ($upNext as $entry)
                     @if ($entry->title)
                         <a href="{{ route('catalog.show', $entry->title->slug) }}" class="glass-card p-3 flex items-center gap-3 hover:bg-white/10 transition">
-                            <img src="{{ $entry->title->cover_url }}" alt="" class="w-11 h-16 object-cover rounded-lg border border-white/25 shrink-0">
+                            <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="" class="w-11 h-16 object-cover rounded-lg border border-white/25 shrink-0">
                             <div class="min-w-0">
                                 <div class="font-semibold text-sm truncate">{{ $entry->title->title }}</div>
                                 @if ($entry->priority)
@@ -220,7 +220,7 @@
                         </div>
                         <div class="flex -space-x-2 shrink-0">
                             @foreach ($collection->titles->take(3) as $cTitle)
-                                <img src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-8 h-12 object-cover rounded-lg border border-white/40 shadow-sm">
+                                <img loading="lazy" decoding="async" src="{{ $cTitle->cover_url }}" alt="{{ $cTitle->title }}" class="w-8 h-12 object-cover rounded-lg border border-white/40 shadow-sm">
                             @endforeach
                         </div>
                     </a>

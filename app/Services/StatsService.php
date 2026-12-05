@@ -139,39 +139,27 @@ class StatsService
      */
     public function yearbook(User $user, int $year): array
     {
-        $entries = LibraryEntry::query()
+        $yearRange = [Carbon::create($year)->startOfYear(), Carbon::create($year)->endOfYear()];
+
+        $completedInYear = LibraryEntry::query()
             ->forUser($user)
+            ->status(LibraryStatus::Completed)
+            ->whereBetween('completed_on', $yearRange)
+            ->has('title')
             ->with(['title.genres'])
             ->get();
 
-        $logs = ProgressLog::query()
-            ->forUser($user)
-            ->get();
+        $logsInYear = ProgressLog::query()->forUser($user)->whereBetween('logged_at', $yearRange)->get();
+        $journalsInYear = JournalEntry::query()->forUser($user)->whereBetween('entry_date', $yearRange)->get();
 
-        $journals = JournalEntry::query()
-            ->forUser($user)
-            ->get();
+        $firstActivity = collect([
+            LibraryEntry::query()->forUser($user)->min('started_on'),
+            LibraryEntry::query()->forUser($user)->min('completed_on'),
+            ProgressLog::query()->forUser($user)->min('logged_at'),
+            JournalEntry::query()->forUser($user)->min('entry_date'),
+        ])->filter()->map(fn ($date) => Carbon::parse($date)->year)->min() ?? (int) now()->year;
 
-        $availableYears = collect()
-            ->merge($entries->pluck('completed_on')->filter()->map(fn (Carbon $d) => $d->year))
-            ->merge($entries->pluck('started_on')->filter()->map(fn (Carbon $d) => $d->year))
-            ->merge($logs->pluck('logged_at')->filter()->map(fn (Carbon $d) => $d->year))
-            ->merge($journals->pluck('entry_date')->filter()->map(fn (Carbon $d) => $d->year))
-            ->push((int) now()->year)
-            ->unique()
-            ->sortDesc()
-            ->values()
-            ->all();
-
-        $completedInYear = $entries->filter(function (LibraryEntry $e) use ($year) {
-            return $e->status === LibraryStatus::Completed
-                && $e->completed_on !== null
-                && (int) $e->completed_on->year === $year
-                && $e->title !== null;
-        });
-
-        $logsInYear = $logs->filter(fn (ProgressLog $l) => $l->logged_at && (int) $l->logged_at->year === $year);
-        $journalsInYear = $journals->filter(fn (JournalEntry $j) => $j->entry_date && (int) $j->entry_date->year === $year);
+        $availableYears = range((int) now()->year, min($firstActivity, (int) now()->year));
 
         $hasData = $completedInYear->isNotEmpty() || $logsInYear->isNotEmpty() || $journalsInYear->isNotEmpty();
 
@@ -289,7 +277,7 @@ class StatsService
     /**
      * Build a rolling 12-month activity breakdown portable across MySQL and SQLite.
      *
-     * @param SupportCollection<int, LibraryEntry> $entries
+     * @param  SupportCollection<int, LibraryEntry>  $entries
      * @return array<int, array{label: string, completions: int, logs: int}>
      */
     protected function buildMonthlyActivity(User $user, SupportCollection $entries): array

@@ -40,7 +40,7 @@
                 <button type="button" @click="choose(item)" @mouseenter="activeIndex = idx"
                         :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
                         class="w-full text-left flex items-center gap-3 p-2 rounded-xl transition">
-                    <img :src="item.cover_url" alt="" class="w-8 h-12 object-cover rounded-lg border border-white/25 shrink-0">
+                    <img loading="lazy" decoding="async" :src="item.cover_url" alt="" class="w-8 h-12 object-cover rounded-lg border border-white/25 shrink-0">
                     <span class="min-w-0 flex-1">
                         <span class="block font-semibold text-sm truncate" x-text="item.title"></span>
                         <span class="block text-xs opacity-75 truncate" x-text="item.meta"></span>

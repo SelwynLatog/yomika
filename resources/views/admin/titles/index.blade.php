@@ -17,6 +17,10 @@
                 <option value="{{ $mt->value }}" @selected(request('media_type') === $mt->value)>{{ $mt->label() }}</option>
             @endforeach
         </select>
+        <select aria-label="Catalog state" name="archived" class="glass-input w-36 text-sm">
+            <option value="">Live</option>
+            <option value="1" @selected(request()->boolean('archived'))>Archived</option>
+        </select>
         <button type="submit" class="glass-btn-primary text-xs">Apply</button>
         <a href="{{ route('admin.titles.index') }}" class="glass-btn text-xs shrink-0">Reset</a>
     </form>
@@ -25,7 +29,7 @@
         @foreach ($titles as $t)
             <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img src="{{ $t->cover_url }}" alt="{{ $t->title }}" class="w-11 h-16 object-cover rounded-lg border border-white/25 shrink-0">
+                    <img src="{{ $t->cover_url }}" alt="" loading="lazy" class="w-11 h-16 object-cover rounded-lg border border-white/25 shrink-0">
                     <div class="min-w-0">
                         <a href="{{ route('catalog.show', $t->slug) }}" class="font-bold text-sm hover:underline truncate block">{{ $t->title }}</a>
                         <div class="text-xs opacity-75">
@@ -34,9 +38,16 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.titles.edit', $t) }}" class="glass-btn !py-1 !px-3 text-xs">Edit</a>
-                    <button type="button" class="glass-btn !py-1 !px-3 text-xs glass-btn-danger"
-                            @click="$dispatch('open-confirm', @js(['action' => route('admin.titles.destroy', $t), 'title' => 'Archive ' . $t->title . '?', 'message' => 'It disappears from the catalog and search.', 'label' => 'Archive']))">Archive</button>
+                    @if ($t->trashed())
+                        <form action="{{ route('admin.titles.restore', $t->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="glass-btn !py-1 !px-3 text-xs">Restore</button>
+                        </form>
+                    @else
+                        <a href="{{ route('admin.titles.edit', $t) }}" class="glass-btn !py-1 !px-3 text-xs">Edit</a>
+                        <button type="button" class="glass-btn !py-1 !px-3 text-xs glass-btn-danger"
+                                @click="$dispatch('open-confirm', @js(['action' => route('admin.titles.destroy', $t), 'title' => 'Archive ' . $t->title . '?', 'message' => 'It disappears from the catalog and search until restored from Archived.', 'label' => 'Archive']))">Archive</button>
+                    @endif
                 </div>
             </div>
         @endforeach

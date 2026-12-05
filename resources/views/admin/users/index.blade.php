@@ -41,7 +41,7 @@
                     <tr>
                         <td>
                             <div class="flex items-center gap-3">
-                                <img src="{{ $u->avatar_url }}" alt="" class="w-9 h-9 rounded-full object-cover border border-white/35 shrink-0">
+                                <img loading="lazy" decoding="async" src="{{ $u->avatar_url }}" alt="" class="w-9 h-9 rounded-full object-cover border border-white/35 shrink-0">
                                 <div class="min-w-0">
                                     <div class="font-semibold truncate">{{ $u->name }}</div>
                                     <div class="text-xs opacity-75">{{ '@' . $u->username }}</div>

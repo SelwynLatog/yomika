@@ -162,7 +162,7 @@ class CatalogController extends Controller
             $userEntry = LibraryEntry::query()
                 ->forUser($user)
                 ->where('title_id', $title->id)
-                ->with(['tags', 'progressLogs'])
+                ->with(['tags', 'progressLogs' => fn ($q) => $q->limit(20)])
                 ->first();
 
             $userJournals = JournalEntry::query()

@@ -5,7 +5,7 @@
 @section('content')
     <div class="glass-card p-6 mb-7 flex flex-wrap items-center justify-between gap-5">
         <div class="flex items-center gap-4">
-            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white/45 shadow-lg">
+            <img loading="lazy" decoding="async" src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white/45 shadow-lg">
             <div>
                 <div class="flex items-center gap-2">
                     <h1 class="text-2xl">{{ $user->name }}</h1>

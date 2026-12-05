@@ -23,7 +23,7 @@ class TitleController extends Controller
     public function index(Request $request): View
     {
         $query = Title::query()
-            ->with(['genres', 'creators'])
+            ->when($request->boolean('archived'), fn ($q) => $q->onlyTrashed())
             ->withCount('libraryEntries');
 
         if ($q = trim((string) $request->input('q', ''))) {
@@ -154,10 +154,20 @@ class TitleController extends Controller
         $name = $title->title;
         $title->delete();
 
-        $activityLogger->log($request->user(), 'admin_title_deleted', "Archived catalog title \"{$name}\".");
+        $activityLogger->log($request->user(), 'admin_title_deleted', "Archived catalog title \"{$name}\".", $title);
 
         return redirect()->route('admin.titles.index')
             ->with('toast', ['type' => 'info', 'message' => "\"{$name}\" moved to archive."]);
+    }
+
+    public function restore(Request $request, Title $title, ActivityLogger $activityLogger): RedirectResponse
+    {
+        $title->restore();
+
+        $activityLogger->log($request->user(), 'admin_title_restored', "Restored catalog title \"{$title->title}\".", $title);
+
+        return redirect()->route('admin.titles.index')
+            ->with('toast', ['type' => 'success', 'message' => "\"{$title->title}\" is back in the catalog."]);
     }
 
     public function storeRelation(TitleRelationRequest $request, Title $title, ActivityLogger $activityLogger): RedirectResponse

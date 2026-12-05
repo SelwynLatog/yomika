@@ -152,7 +152,7 @@
         {{-- Relations Editor --}}
         <div class="space-y-4">
             <div class="glass-card p-5">
-                <img src="{{ $title->cover_url }}" alt="{{ $title->title }}" class="w-36 h-52 object-cover rounded-2xl mx-auto border border-white/30 shadow-lg mb-4">
+                <img loading="lazy" decoding="async" src="{{ $title->cover_url }}" alt="{{ $title->title }}" class="w-36 h-52 object-cover rounded-2xl mx-auto border border-white/30 shadow-lg mb-4">
                 <h2 class="text-base font-bold mb-3">Title Relations</h2>
 
                 <form action="{{ route('admin.titles.relations.store', $title) }}" method="POST" class="space-y-3 text-xs mb-4">

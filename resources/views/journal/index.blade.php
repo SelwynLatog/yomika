@@ -76,7 +76,7 @@
                     <div class="flex items-start gap-4 mt-3">
                         @if ($entry->title)
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0 hidden sm:block">
-                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
+                                <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
                         @endif
                         <div class="min-w-0 flex-1">

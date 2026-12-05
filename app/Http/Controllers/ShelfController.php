@@ -19,43 +19,35 @@ class ShelfController extends Controller
     {
         $user = $request->user();
 
-        $query = PhysicalVolume::query()
+        $volumes = PhysicalVolume::query()
             ->forUser($user)
             ->with('title')
             ->orderBy('title_id')
-            ->orderBy('volume_number');
+            ->orderBy('volume_number')
+            ->get();
 
-        if ($loanStatus = $request->input('loan_status')) {
-            if (in_array($loanStatus, LoanStatus::values(), true)) {
-                $query->where('loan_status', $loanStatus);
-            }
-        }
-
-        if ($q = trim((string) $request->input('q', ''))) {
-            $query->whereHas('title', fn ($tq) => $tq->where('title', 'like', "%{$q}%"));
-        }
-
-        $volumes = $query->get();
+        $loanStatus = LoanStatus::tryFrom((string) $request->input('loan_status'));
+        $search = mb_strtolower(trim((string) $request->input('q', '')));
 
         $totalOwned = $volumes->count();
         $totalSpend = (float) $volumes->sum('price');
         $lentCount = $volumes->where('loan_status', LoanStatus::Lent)->count();
         $borrowedCount = $volumes->where('loan_status', LoanStatus::Borrowed)->count();
 
-        $seriesCollection = $volumes->groupBy('title_id')->map(function ($group) {
+        // Series stats (owned, missing, spend) always use every volume; the filters only pick what is listed.
+        $seriesCollection = $volumes->groupBy('title_id')->map(function ($group) use ($loanStatus, $search) {
+            $listed = $group->filter(fn (PhysicalVolume $volume) => ($loanStatus === null || $volume->loan_status === $loanStatus)
+                && ($search === '' || str_contains(mb_strtolower((string) $volume->title?->title), $search)));
+
+            if ($listed->isEmpty()) {
+                return null;
+            }
+
             /** @var Title|null $title */
             $title = $group->first()?->title;
             $ownedNumbers = $group->pluck('volume_number')->unique()->sort()->values()->all();
             $totalVols = $title?->volumes_total;
-            $missingNumbers = [];
-
-            if ($totalVols && $totalVols > 0) {
-                for ($v = 1; $v <= $totalVols; $v++) {
-                    if (! in_array($v, $ownedNumbers, true)) {
-                        $missingNumbers[] = $v;
-                    }
-                }
-            }
+            $missingNumbers = $totalVols > 0 ? array_values(array_diff(range(1, $totalVols), $ownedNumbers)) : [];
 
             $ownedUniqueCount = count($ownedNumbers);
             $completionPct = ($totalVols && $totalVols > 0)
@@ -64,7 +56,7 @@ class ShelfController extends Controller
 
             return (object) [
                 'title' => $title,
-                'volumes' => $group->values(),
+                'volumes' => $listed->values(),
                 'owned_numbers' => $ownedNumbers,
                 'owned_count' => $ownedUniqueCount,
                 'total_volumes' => $totalVols,
@@ -72,7 +64,7 @@ class ShelfController extends Controller
                 'completion_pct' => $completionPct,
                 'spend' => (float) $group->sum('price'),
             ];
-        })->values();
+        })->filter()->values();
 
         $page = max(1, (int) $request->input('page', 1));
         $perPage = 10;

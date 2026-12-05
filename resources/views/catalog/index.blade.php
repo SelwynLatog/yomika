@@ -37,7 +37,7 @@
                            @mouseenter="activeIndex = idx"
                            :class="activeIndex === idx ? 'bg-white/20' : 'hover:bg-white/15'"
                            class="flex items-center gap-3 p-2 rounded-xl transition">
-                            <img :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
+                            <img loading="lazy" decoding="async" :src="item.cover_url" :alt="item.title" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0 shadow-sm">
                             <div class="min-w-0 flex-1">
                                 <div class="font-semibold text-sm truncate" x-text="item.title"></div>
                                 <div class="text-xs opacity-75 truncate" x-text="item.meta"></div>

@@ -5,23 +5,20 @@
 @section('content')
     <x-section-nav section="library" />
 
-    <div x-data="{
-        viewMode: localStorage.getItem('yomika_library_view') || 'grid',
-        setView(mode) {
-            this.viewMode = mode;
-            try { localStorage.setItem('yomika_library_view', mode); } catch (e) {}
-        }
-    }">
+    <div data-library-view="{{ $view }}">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
                 <h1 class="text-2xl sm:text-3xl">My Library</h1>
                 <p class="text-xs sm:text-sm opacity-75 mt-0.5">{{ $totalCount }} cataloged stories in your collection.</p>
             </div>
             <div class="flex items-center gap-2">
-                <div class="glass-pill p-1 flex items-center gap-1">
-                    <button type="button" @click="setView('grid')" :class="viewMode === 'grid' && 'bg-white/25'" class="px-3 py-1 rounded-full text-xs font-semibold transition">Grid</button>
-                    <button type="button" @click="setView('list')" :class="viewMode === 'list' && 'bg-white/25'" class="px-3 py-1 rounded-full text-xs font-semibold transition">List</button>
-                </div>
+                <nav class="glass-pill p-1 flex items-center gap-1" aria-label="Layout">
+                    @foreach (['grid' => 'Grid', 'list' => 'List'] as $mode => $label)
+                        <a href="{{ route('library.index', array_merge(request()->except('page', 'view'), ['view' => $mode])) }}"
+                           @if ($view === $mode) aria-current="page" @endif
+                           class="px-3 py-1 rounded-full text-xs font-semibold transition {{ $view === $mode ? 'bg-white/25' : '' }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
             </div>
         </div>
 
@@ -44,6 +41,7 @@
         {{-- Filters --}}
         <form action="{{ route('library.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <input type="hidden" name="status" value="{{ $activeStatus }}">
+            <input type="hidden" name="view" value="{{ $view }}">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Filter by title..." aria-label="Filter by title" class="glass-input text-sm lg:col-span-3">
 
             <select name="media_type" aria-label="Media type" class="glass-input text-sm lg:col-span-2">
@@ -88,8 +86,8 @@
         @if ($entries->isEmpty())
             <x-empty-state title="No library entries match" description="Add titles from the catalog or clear your active filters." actionLabel="Browse Catalog" :actionHref="route('catalog.index')" />
         @else
-            {{-- GRID VIEW --}}
-            <div x-show="viewMode === 'grid'" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            @if ($view === 'grid')
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 @foreach ($entries as $entry)
                     @if ($entry->title)
                         @php
@@ -162,8 +160,8 @@
                 @endforeach
             </div>
 
-            {{-- LIST VIEW --}}
-            <div x-show="viewMode === 'list'" x-cloak class="space-y-2.5">
+            @else
+            <div class="space-y-2.5">
                 @foreach ($entries as $entry)
                     @if ($entry->title)
                         @php
@@ -186,7 +184,7 @@
                                  isFavorite: {{ $entry->is_favorite ? 'true' : 'false' }}
                              })">
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0">
-                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
+                                <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-14 h-20 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
 
                             <div class="min-w-0 flex-1">
@@ -226,6 +224,7 @@
                     @endif
                 @endforeach
             </div>
+            @endif
 
             <div class="mt-8">{{ $entries->links() }}</div>
         @endif

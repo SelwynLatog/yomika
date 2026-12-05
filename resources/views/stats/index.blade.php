@@ -73,7 +73,7 @@
                 @forelse ($stats['highest_rated'] as $entry)
                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="flex items-center justify-between gap-3 p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-xs">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-9 h-12 object-cover rounded-lg border border-white/25 shrink-0">
+                            <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-9 h-12 object-cover rounded-lg border border-white/25 shrink-0">
                             <span class="font-bold truncate">{{ $entry->title->title }}</span>
                         </div>
                         <span class="glass-badge badge-completed shrink-0">★ {{ $entry->rating }}/10</span>
@@ -91,7 +91,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 @foreach ($stats['recent_completions'] as $entry)
                     <a href="{{ route('catalog.show', $entry->title->slug) }}" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-3 text-xs">
-                        <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0">
+                        <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0">
                         <div class="min-w-0 flex-1">
                             <div class="font-bold truncate">{{ $entry->title->title }}</div>
                             <div class="opacity-75 mt-0.5">{{ $entry->completed_on?->format('M j, Y') }}</div>

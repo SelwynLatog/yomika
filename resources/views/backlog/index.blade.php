@@ -95,7 +95,7 @@
                     @foreach ($recentlyAdded as $recent)
                         @if ($recent->title)
                             <a href="{{ route('catalog.show', $recent->title->slug) }}" class="glass-card p-2.5 flex items-center gap-2.5 hover:bg-white/20 transition">
-                                <img src="{{ $recent->title->cover_url }}" alt="{{ $recent->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0">
+                                <img loading="lazy" decoding="async" src="{{ $recent->title->cover_url }}" alt="{{ $recent->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25 shrink-0">
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold line-clamp-2">{{ $recent->title->title }}</div>
                                     <div class="text-xs opacity-75 mt-0.5">{{ $recent->priority?->label() ?? 'Normal' }}</div>
@@ -115,7 +115,7 @@
                     @if ($entry->title)
                         <div class="glass-card p-4 flex gap-4 items-center">
                             <a href="{{ route('catalog.show', $entry->title->slug) }}" class="shrink-0">
-                                <img src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow-sm">
+                                <img loading="lazy" decoding="async" src="{{ $entry->title->cover_url }}" alt="{{ $entry->title->title }}" class="w-16 h-24 object-cover rounded-xl border border-white/25 shadow-sm">
                             </a>
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
@@ -161,7 +161,7 @@
 
             <template x-if="surprisePick">
                 <div>
-                    <img :src="surprisePick.cover_url" :alt="surprisePick.title" class="w-40 h-60 object-cover rounded-2xl mx-auto border border-white/35 shadow-2xl">
+                    <img loading="lazy" decoding="async" :src="surprisePick.cover_url" :alt="surprisePick.title" class="w-40 h-60 object-cover rounded-2xl mx-auto border border-white/35 shadow-2xl">
                     <h3 class="text-xl font-extrabold mt-4" x-text="surprisePick.title"></h3>
                     <p class="text-xs opacity-80 mt-1">
                         <span x-text="surprisePick.format"></span>

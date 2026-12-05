@@ -81,7 +81,7 @@
                     <div class="p-4 rounded-2xl bg-rose-500/15 border border-rose-300/30">
                         <div class="text-xs uppercase tracking-wider opacity-80">Lowest Rated ("Never Again")</div>
                         <div class="flex items-center gap-3 mt-2">
-                            <img src="{{ $recap['lowest_rated']->title->cover_url }}" alt="{{ $recap['lowest_rated']->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25">
+                            <img loading="lazy" decoding="async" src="{{ $recap['lowest_rated']->title->cover_url }}" alt="{{ $recap['lowest_rated']->title->title }}" class="w-10 h-14 object-cover rounded-lg border border-white/25">
                             <div class="min-w-0">
                                 <a href="{{ route('catalog.show', $recap['lowest_rated']->title->slug) }}" class="font-bold text-sm hover:underline line-clamp-1">{{ $recap['lowest_rated']->title->title }}</a>
                                 <div class="text-xs text-rose-200 font-bold">Score: {{ $recap['lowest_rated']->rating }}/10</div>
