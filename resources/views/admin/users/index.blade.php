@@ -23,6 +23,19 @@
         <a href="{{ route('admin.users.index') }}" class="glass-btn text-xs shrink-0">Reset</a>
     </form>
 
+    @if (session('passwordResetLink'))
+        <section aria-labelledby="reset-link-heading" class="glass-card p-4 sm:p-5 mb-6" x-data="{ copied: false }">
+            <h2 id="reset-link-heading" class="font-semibold">Password reset link for {{ '@' . session('passwordResetLink.username') }}</h2>
+            <p class="text-sm opacity-85 mt-1">Send this to them directly. It works once and expires in {{ intdiv(config('auth.passwords.users.expire'), 60) }} hours; their current password keeps working until they use it.</p>
+            <div class="flex flex-col sm:flex-row gap-2 mt-3">
+                <input type="text" readonly x-ref="link" value="{{ session('passwordResetLink.url') }}" aria-label="Reset link" class="glass-input flex-1 text-sm" @focus="$el.select()">
+                <button type="button" class="glass-btn-primary text-sm shrink-0"
+                        @click="navigator.clipboard.writeText($refs.link.value).then(() => copied = true)"
+                        x-text="copied ? 'Copied' : 'Copy link'">Copy link</button>
+            </div>
+        </section>
+    @endif
+
     <div class="glass-card overflow-x-auto">
         <table class="glass-table min-w-[820px]">
             <thead>
@@ -76,6 +89,10 @@
                                     <form action="{{ route('admin.users.suspend', $u) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="glass-btn !py-1 !px-3 text-xs">{{ $u->is_suspended ? 'Unsuspend' : 'Suspend' }}</button>
+                                    </form>
+                                    <form action="{{ route('admin.users.password-reset', $u) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="glass-btn !py-1 !px-3 text-xs">Reset password</button>
                                     </form>
                                     <button type="button" class="glass-btn glass-btn-danger !py-1 !px-3 text-xs"
                                             @click="$dispatch('open-confirm', @js(['action' => route('admin.users.destroy', $u), 'title' => 'Delete @' . $u->username . '?', 'message' => 'Their library, journal and collections are deleted with the account. This cannot be undone.', 'label' => 'Delete']))">Delete</button>

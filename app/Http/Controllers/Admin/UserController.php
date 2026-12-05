@@ -9,6 +9,7 @@ use App\Notifications\YomikaNotification;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -105,6 +106,32 @@ class UserController extends Controller
         }
 
         return back()->with('toast', ['type' => 'success', 'message' => "User @{$user->username} has been {$stateLabel}."]);
+    }
+
+    /**
+     * A single-use link the admin passes on to a user who cannot sign in. Creating one replaces any
+     * earlier link; the current password keeps working until the link is used.
+     */
+    public function createPasswordResetLink(Request $request, User $user, ActivityLogger $activityLogger): RedirectResponse
+    {
+        if ($user->isPrimaryAdmin() || (int) $user->id === (int) $request->user()->id) {
+            return back()->with('toast', ['type' => 'error', 'message' => "Change this password from the account's own settings."]);
+        }
+
+        $url = route('password.reset', ['token' => Password::createToken($user), 'email' => $user->email]);
+
+        $activityLogger->log($request->user(), 'admin_password_reset_link', "Created a password reset link for @{$user->username}.", $user);
+
+        if ($user->wantsNotification('account')) {
+            $user->notify(new YomikaNotification(
+                title: 'Password Reset Link Created',
+                message: 'An administrator created a link to reset your password. If you did not ask for one, contact an administrator.',
+                category: 'account',
+                actionUrl: route('settings.edit', ['tab' => 'account']),
+            ));
+        }
+
+        return back()->with('passwordResetLink', ['username' => $user->username, 'url' => $url]);
     }
 
     public function destroy(Request $request, User $user, ActivityLogger $activityLogger): RedirectResponse

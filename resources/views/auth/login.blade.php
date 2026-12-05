@@ -20,6 +20,8 @@
         <button type="submit" class="glass-btn-primary auth-submit">Sign in</button>
     </form>
 
+    <p class="auth-switch">Forgot your password? Ask an admin for a reset link.</p>
+
     @if ($appRegistrationOpen ?? true)
         <p class="auth-switch">New to {{ $appSiteName ?? 'YOMIKA' }}? <a href="{{ route('register') }}">Create an account</a></p>
     @endif

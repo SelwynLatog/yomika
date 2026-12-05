@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\TitleController as AdminTitleController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BacklogController;
 use App\Http\Controllers\CatalogController;
@@ -39,6 +40,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'store'])->middleware('throttle:6,1')->name('password.store');
 });
 
 // Authenticated user routes
@@ -114,6 +117,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
     Route::post('/users/{user}/suspend', [AdminUserController::class, 'toggleSuspend'])->name('users.suspend');
+    Route::post('/users/{user}/password-reset', [AdminUserController::class, 'createPasswordResetLink'])->name('users.password-reset');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/titles', [AdminTitleController::class, 'index'])->name('titles.index');
