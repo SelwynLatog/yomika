@@ -546,6 +546,16 @@ html[data-text-mode="dark"] .glass-input {
         0 12px 28px rgba(34, 229, 100, 0.48);
 }
 
+/* Destructive variant of the glass button. */
+.glass-btn-danger {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+
+.glass-btn-danger:hover {
+    background: rgba(244, 63, 94, 0.22);
+}
+
 /* Keyboard focus ring: one consistent glass-friendly ring instead of the browser default. */
 :where(a, button, summary, [role="button"], [tabindex]):focus-visible {
     outline: 2px solid rgba(255, 255, 255, 0.8);
@@ -678,6 +688,12 @@ html[data-text-mode="dark"] :where(a, button, summary, [role="button"], [tabinde
 input:checked + .glass-toggle {
     background: rgba(34, 229, 100, 0.72);
     border-color: rgba(255, 255, 255, 0.65);
+}
+
+/* Visually hidden checkboxes draw their keyboard focus on the wrapping label or switch. */
+label:has(> input.sr-only:focus-visible) {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
 }
 
 /* The real checkbox is visually hidden, so its keyboard focus is drawn on the switch. */

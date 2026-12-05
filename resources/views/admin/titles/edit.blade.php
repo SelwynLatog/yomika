@@ -159,12 +159,7 @@
                     @csrf
                     <div>
                         <label for="title-related-title-id" class="field-label">Related Title</label>
-                        <select id="title-related-title-id" name="related_title_id" required class="glass-input text-xs">
-                            <option value="">Choose title...</option>
-                            @foreach ($otherTitles as $ot)
-                                <option value="{{ $ot->id }}">{{ $ot->title }} {{ $ot->format ? "({$ot->format})" : '' }}</option>
-                            @endforeach
-                        </select>
+                        <x-title-picker id="title-related-title-id" name="related_title_id" class="text-xs" />
                         <x-field-error name="related_title_id" />
                     </div>
                     <div>

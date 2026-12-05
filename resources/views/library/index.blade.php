@@ -42,7 +42,7 @@
         <x-tabs :tabs="$tabs" :active="$activeStatus" class="mb-5" />
 
         {{-- Filters --}}
-        <form action="{{ route('library.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <form action="{{ route('library.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <input type="hidden" name="status" value="{{ $activeStatus }}">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Filter by title..." aria-label="Filter by title" class="glass-input text-sm lg:col-span-3">
 
@@ -67,18 +67,21 @@
                 @endfor
             </select>
 
-            <div class="flex items-center gap-2 lg:col-span-3">
-                <select name="sort" aria-label="Sort order" class="glass-input text-sm flex-1 min-w-0">
-                    <option value="updated" @selected($sort === 'updated')>Recently Updated</option>
-                    <option value="completed_desc" @selected($sort === 'completed_desc')>Completed Date</option>
-                    <option value="rating_desc" @selected($sort === 'rating_desc')>Highest Rated</option>
-                    <option value="title_asc" @selected($sort === 'title_asc')>A - Z</option>
-                </select>
-                <label class="glass-btn !px-2.5 !py-2 text-xs shrink-0 cursor-pointer" title="Favorites only">
+            <select name="sort" aria-label="Sort order" class="glass-input text-sm lg:col-span-3">
+                <option value="updated" @selected($sort === 'updated')>Recently Updated</option>
+                <option value="completed_desc" @selected($sort === 'completed_desc')>Completed Date</option>
+                <option value="rating_desc" @selected($sort === 'rating_desc')>Highest Rated</option>
+                <option value="title_asc" @selected($sort === 'title_asc')>A - Z</option>
+            </select>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 sm:col-span-2 lg:col-span-12">
+                <label class="glass-btn !py-1.5 text-xs mr-auto cursor-pointer">
                     <input type="checkbox" name="favorite" value="1" @checked(request()->boolean('favorite')) class="sr-only">
-                    <span class="{{ request()->boolean('favorite') ? 'text-rose-400' : 'opacity-70' }}">♥</span>
+                    <span class="{{ request()->boolean('favorite') ? 'text-rose-400' : 'opacity-70' }}" aria-hidden="true">♥</span>
+                    Favorites only
                 </label>
-                <button type="submit" class="glass-btn-primary !px-3.5 text-xs shrink-0">Go</button>
+                <button type="submit" class="glass-btn-primary !py-1.5 text-xs">Apply</button>
+                <a href="{{ route('library.index', ['status' => $activeStatus]) }}" class="glass-btn !py-1.5 text-xs">Reset</a>
             </div>
         </form>
 
@@ -300,6 +303,7 @@
                     if (!res.ok) throw new Error('Failed');
                 } catch (e) {
                     this.isFavorite = prev;
+                    window.dispatchEvent(new CustomEvent('yomika-toast', { detail: { message: 'Could not update favorite. Try again.', type: 'error' } }));
                 }
             }
         };

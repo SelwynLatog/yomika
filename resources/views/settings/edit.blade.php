@@ -3,7 +3,7 @@
 @section('title', 'Settings')
 
 @section('content')
-    <div class="max-w-3xl mx-auto" x-data="{ tab: '{{ $tab }}' }">
+    <div class="max-w-3xl mx-auto" x-data="urlTab('{{ $tab }}')">
         <h1 class="text-2xl sm:text-3xl font-extrabold mb-2">Settings</h1>
         <p class="text-xs sm:text-sm opacity-75 mb-5">Manage your account, notification preferences, and Liquid Glass appearance.</p>
 

@@ -69,8 +69,8 @@ class ShelfTest extends TestCase
 
         $html = $this->actingAs($this->user)->get(route('shelf.index'))->assertOk()->getContent();
 
-        // Layout's quick-add + report dialogs, plus the shelf's add + edit: never one per volume.
-        $this->assertSame(4, substr_count($html, 'role="dialog"'));
+        // Layout's quick-add, report and confirm dialogs, plus the shelf's add + edit: never one per volume.
+        $this->assertSame(5, substr_count($html, 'role="dialog"'));
         $this->assertStringContainsString('id="edit-purchase-date"', $html);
         $this->assertStringContainsString('id="edit-loan-date"', $html);
     }

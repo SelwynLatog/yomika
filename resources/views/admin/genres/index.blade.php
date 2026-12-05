@@ -24,11 +24,8 @@
                         <span class="text-xs opacity-75 shrink-0">{{ $genre->titles_count }} titles</span>
                         <button type="submit" class="glass-btn !py-1.5 !px-3 text-xs">Save</button>
                     </form>
-                    <form action="{{ route('admin.genres.destroy', $genre) }}" method="POST" onsubmit="return confirm('Delete genre?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="glass-btn !py-1.5 !px-3 text-xs text-rose-200">Delete</button>
-                    </form>
+                    <button type="button" class="glass-btn !py-1.5 !px-3 text-xs glass-btn-danger"
+                            @click="$dispatch('open-confirm', @js(['action' => route('admin.genres.destroy', $genre), 'title' => 'Delete the ' . $genre->name . ' genre?', 'message' => 'Titles tagged with it lose this genre.', 'label' => 'Delete']))">Delete</button>
                 </div>
             @endforeach
             <div class="mt-4">{{ $genres->links() }}</div>

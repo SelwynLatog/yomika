@@ -15,24 +15,24 @@
         </div>
     </div>
 
-    <form action="{{ route('journal.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search heading or text..." class="glass-input text-sm">
+    <form action="{{ route('journal.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search heading or text..." class="glass-input text-sm">
 
-        <select name="kind" class="glass-input text-sm">
+        <select aria-label="Kind" name="kind" class="glass-input text-sm">
             <option value="">All Kinds</option>
             @foreach (\App\Enums\JournalKind::cases() as $kind)
                 <option value="{{ $kind->value }}" @selected(request('kind') === $kind->value)>{{ $kind->label() }}</option>
             @endforeach
         </select>
 
-        <select name="title_id" class="glass-input text-sm">
+        <select aria-label="Title" name="title_id" class="glass-input text-sm">
             <option value="">All Titles</option>
             @foreach ($titles as $t)
                 <option value="{{ $t->id }}" @selected((string) request('title_id') === (string) $t->id)>{{ $t->title }}</option>
             @endforeach
         </select>
 
-        <select name="year" class="glass-input text-sm">
+        <select aria-label="Year" name="year" class="glass-input text-sm">
             <option value="">All Years</option>
             @foreach ($years as $yr)
                 <option value="{{ $yr }}" @selected((string) request('year') === (string) $yr)>{{ $yr }}</option>
@@ -40,7 +40,7 @@
         </select>
 
         <div class="flex gap-2">
-            <button type="submit" class="glass-btn-primary flex-1 text-xs">Filter</button>
+            <button type="submit" class="glass-btn-primary flex-1 text-xs">Apply</button>
             <a href="{{ route('journal.index') }}" class="glass-btn text-xs">Reset</a>
         </div>
     </form>
@@ -68,11 +68,8 @@
                         </div>
                         <div class="flex items-center gap-2 text-xs">
                             <a href="{{ route('journal.edit', $entry) }}" class="glass-btn !py-1 !px-3 text-xs">Edit</a>
-                            <form action="{{ route('journal.destroy', $entry) }}" method="POST" onsubmit="return confirm('Delete this entry?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="glass-btn !py-1 !px-3 text-xs text-rose-200">Delete</button>
-                            </form>
+                            <button type="button" class="glass-btn !py-1 !px-3 text-xs glass-btn-danger"
+                                    @click="$dispatch('open-confirm', @js(['action' => route('journal.destroy', $entry), 'title' => 'Delete ' . $entry->heading . '?', 'message' => 'This journal entry is deleted permanently.', 'label' => 'Delete']))">Delete</button>
                         </div>
                     </div>
 

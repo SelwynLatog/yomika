@@ -68,9 +68,7 @@ class CollectionController extends Controller
         $this->authorize('view', $collection);
         $collection->load(['user', 'titles.genres']);
 
-        $allTitles = Title::query()->orderBy('title')->get(['id', 'title', 'format', 'release_year']);
-
-        return view('collections.show', compact('collection', 'allTitles'));
+        return view('collections.show', compact('collection'));
     }
 
     public function publicShow(Collection $collection): View

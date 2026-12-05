@@ -101,10 +101,9 @@ class TitleController extends Controller
         $title->load(['genres', 'creators', 'relationsFrom.relatedTitle', 'relationsTo.title']);
         $genres = Genre::query()->orderBy('name')->get();
         $creators = Creator::query()->orderBy('kind')->orderBy('name')->get();
-        $otherTitles = Title::query()->where('id', '!=', $title->id)->orderBy('title')->get(['id', 'title', 'format']);
         $relatedTitles = $title->allRelatedTitles();
 
-        return view('admin.titles.edit', compact('title', 'genres', 'creators', 'otherTitles', 'relatedTitles'));
+        return view('admin.titles.edit', compact('title', 'genres', 'creators', 'relatedTitles'));
     }
 
     public function update(TitleRequest $request, Title $title, ActivityLogger $activityLogger): RedirectResponse

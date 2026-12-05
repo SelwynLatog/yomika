@@ -6,20 +6,21 @@
     <h1 class="text-2xl sm:text-3xl font-extrabold mb-4">User Management</h1>
     @include('admin._nav')
 
-    <form action="{{ route('admin.users.index') }}" method="GET" class="glass-card p-4 mb-6 flex flex-wrap gap-3">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search name, username, email..." class="glass-input flex-1 min-w-[200px] text-sm">
-        <select name="role" class="glass-input w-40 text-sm">
+    <form action="{{ route('admin.users.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 flex flex-wrap gap-3">
+        <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search name, username, email..." class="glass-input flex-1 min-w-[200px] text-sm">
+        <select aria-label="Role" name="role" class="glass-input w-40 text-sm">
             <option value="">All Roles</option>
             @foreach (\App\Enums\UserRole::cases() as $r)
                 <option value="{{ $r->value }}" @selected(request('role') === $r->value)>{{ $r->label() }}</option>
             @endforeach
         </select>
-        <select name="suspended" class="glass-input w-44 text-sm">
+        <select aria-label="Account status" name="suspended" class="glass-input w-44 text-sm">
             <option value="">Any Status</option>
             <option value="0" @selected(request('suspended') === '0')>Active</option>
             <option value="1" @selected(request('suspended') === '1')>Suspended</option>
         </select>
-        <button type="submit" class="glass-btn-primary text-xs">Filter</button>
+        <button type="submit" class="glass-btn-primary text-xs">Apply</button>
+        <a href="{{ route('admin.users.index') }}" class="glass-btn text-xs shrink-0">Reset</a>
     </form>
 
     <div class="space-y-3">
@@ -65,11 +66,8 @@
                             </button>
                         </form>
 
-                        <form action="{{ route('admin.users.destroy', $u) }}" method="POST" onsubmit="return confirm('Delete user @{{ $u->username }}?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="glass-btn !py-1 !px-3 text-xs text-rose-200">Delete</button>
-                        </form>
+                        <button type="button" class="glass-btn !py-1 !px-3 text-xs glass-btn-danger"
+                                @click="$dispatch('open-confirm', @js(['action' => route('admin.users.destroy', $u), 'title' => 'Delete @' . $u->username . '?', 'message' => 'Their library, journal and collections are deleted with the account. This cannot be undone.', 'label' => 'Delete']))">Delete</button>
                     @else
                         <span class="text-xs opacity-70">Protected account</span>
                     @endif

@@ -10,7 +10,7 @@
         }
     @endphp
 
-    <div x-data="{ tab: '{{ $activeTab }}', confirmRemove: false }">
+    <div x-data="urlTab('{{ $activeTab }}')">
         {{-- Title Hero --}}
         <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 mb-7 items-start">
             <div class="poster-card max-w-[220px] mx-auto md:mx-0 w-full">
@@ -286,7 +286,8 @@
                             <x-toggle name="is_favorite" :checked="$userEntry->is_favorite" label="Mark as Favorite" description="Feature this title among your favorites." />
 
                             <div class="flex items-center justify-between pt-2">
-                                <button type="button" @click="confirmRemove = true" class="glass-btn text-xs text-rose-200 hover:bg-rose-500/25">
+                                <button type="button" class="glass-btn glass-btn-danger text-xs"
+                                        @click="$dispatch('open-confirm', @js(['action' => route('library.destroy', $userEntry), 'title' => 'Remove ' . $title->title . ' from your library?', 'message' => 'Its progress log and personal tags are deleted. Your journal entries, reviews and collections stay.', 'label' => 'Remove']))">
                                     Remove from Library
                                 </button>
                                 <button type="submit" class="glass-btn-primary">Save Entry</button>
@@ -332,21 +333,6 @@
                             @endif
                         </div>
                     </div>
-
-                    {{-- Confirm Remove Modal --}}
-                    <x-modal show="confirmRemove" title="Remove from Library?">
-                        <p class="text-sm opacity-85">
-                            Removing <strong>{{ $title->title }}</strong> deletes its progress logs and library tags, while keeping your journal entries, reviews, and collections intact.
-                        </p>
-                        <div class="flex items-center justify-end gap-2 mt-5">
-                            <button type="button" @click="confirmRemove = false" class="glass-btn">Cancel</button>
-                            <form action="{{ route('library.destroy', $userEntry) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="glass-btn bg-rose-500/35 border-rose-300/60">Confirm Removal</button>
-                            </form>
-                        </div>
-                    </x-modal>
                 @endif
             @endguest
         </div>

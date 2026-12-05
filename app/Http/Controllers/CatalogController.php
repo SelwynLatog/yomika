@@ -34,6 +34,7 @@ class CatalogController extends Controller
                     ->orWhere('alternative_title', 'like', "%{$q}%")
                     ->orWhereHas('creators', fn ($cq) => $cq->where('name', 'like', "%{$q}%"));
             })
+            ->when($request->input('media') === 'manga', fn ($query) => $query->whereIn('media_type', [MediaType::Manga->value, MediaType::Both->value]))
             ->orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', ["{$q}%"])
             ->orderByDesc('library_entries_count')
             ->orderBy('title')

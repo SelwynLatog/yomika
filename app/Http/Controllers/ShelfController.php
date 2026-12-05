@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LoanStatus;
-use App\Enums\MediaType;
 use App\Http\Requests\PhysicalVolumeRequest;
 use App\Models\PhysicalVolume;
 use App\Models\Title;
@@ -11,6 +10,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ShelfController extends Controller
@@ -84,61 +84,61 @@ class ShelfController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        $mangaTitles = Title::query()
-            ->whereIn('media_type', [MediaType::Manga->value, MediaType::Both->value])
-            ->orderBy('title')
-            ->get(['id', 'title', 'volumes_total']);
-
         return view('shelf.index', compact(
             'series',
             'totalOwned',
             'totalSpend',
             'lentCount',
-            'borrowedCount',
-            'mangaTitles'
+            'borrowedCount'
         ));
     }
 
+    /**
+     * Records one volume, or every volume from `volume_number` to `volume_to`, skipping ones already on the shelf.
+     */
     public function store(PhysicalVolumeRequest $request, ActivityLogger $activityLogger): RedirectResponse
     {
         $user = $request->user();
         $edition = trim((string) ($request->input('edition') ?: 'Standard'));
+        $from = $request->integer('volume_number');
+        $to = $request->filled('volume_to') ? $request->integer('volume_to') : $from;
 
-        $exists = PhysicalVolume::query()
-            ->forUser($user)
-            ->where('title_id', $request->integer('title_id'))
-            ->where('volume_number', $request->integer('volume_number'))
-            ->where('edition', $edition)
-            ->exists();
-
-        if ($exists) {
-            return back()
-                ->withInput()
-                ->withErrors(['volume_number' => "You already recorded Volume {$request->integer('volume_number')} ({$edition}) on your shelf."]);
+        if ($to - $from >= 200) {
+            return back()->withInput()->withErrors(['volume_to' => 'Add at most 200 volumes at a time.']);
         }
 
-        $volume = PhysicalVolume::query()->create([
-            'user_id' => $user->id,
-            'title_id' => $request->integer('title_id'),
-            'volume_number' => $request->integer('volume_number'),
-            'edition' => $edition,
-            'purchase_date' => $request->input('purchase_date'),
-            'price' => $request->input('price'),
-            'condition' => $request->input('condition'),
-            'loan_status' => $request->input('loan_status'),
-            'counterparty_name' => $request->input('counterparty_name'),
-            'loan_date' => $request->input('loan_date'),
-            'notes' => $request->input('notes'),
-        ])->load('title');
+        $owned = PhysicalVolume::query()
+            ->forUser($user)
+            ->where('title_id', $request->integer('title_id'))
+            ->where('edition', $edition)
+            ->whereBetween('volume_number', [$from, $to])
+            ->pluck('volume_number')
+            ->all();
 
-        $activityLogger->log(
-            $user,
-            'shelf_volume_added',
-            "Added {$volume->title?->title} Vol. {$volume->volume_number} ({$edition}) to physical shelf.",
-            $volume
-        );
+        $numbers = array_values(array_diff(range($from, $to), $owned));
 
-        return back()->with('toast', ['type' => 'success', 'message' => "Added Vol. {$volume->volume_number} to your shelf."]);
+        if ($numbers === []) {
+            return back()
+                ->withInput()
+                ->withErrors(['volume_number' => $from === $to
+                    ? "You already recorded Volume {$from} ({$edition}) on your shelf."
+                    : "Volumes {$from}–{$to} ({$edition}) are already on your shelf."]);
+        }
+
+        $attributes = ['edition' => $edition] + $request->safe()->except(['volume_number', 'volume_to', 'edition']);
+
+        DB::transaction(function () use ($numbers, $attributes, $user) {
+            foreach ($numbers as $number) {
+                PhysicalVolume::query()->create($attributes + ['user_id' => $user->id, 'volume_number' => $number]);
+            }
+        });
+
+        $title = Title::query()->find($request->integer('title_id'));
+        $label = count($numbers) === 1 ? "Vol. {$numbers[0]}" : count($numbers).' volumes';
+
+        $activityLogger->log($user, 'shelf_volume_added', "Added {$title?->title} {$label} ({$edition}) to physical shelf.", $title);
+
+        return back()->with('toast', ['type' => 'success', 'message' => "Added {$label} to your shelf."]);
     }
 
     public function update(PhysicalVolumeRequest $request, PhysicalVolume $physicalVolume, ActivityLogger $activityLogger): RedirectResponse

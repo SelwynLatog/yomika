@@ -44,7 +44,10 @@ class JournalController extends Controller
 
         $entries = $query->orderByDesc('entry_date')->orderByDesc('id')->paginate(15)->withQueryString();
 
-        $titles = Title::query()->orderBy('title')->get(['id', 'title']);
+        $titles = Title::query()
+            ->whereIn('id', JournalEntry::query()->forUser($user)->whereNotNull('title_id')->select('title_id'))
+            ->orderBy('title')
+            ->get(['id', 'title']);
         $years = JournalEntry::query()
             ->forUser($user)
             ->pluck('entry_date')
@@ -78,10 +81,9 @@ class JournalController extends Controller
 
     public function create(Request $request): View
     {
-        $titles = Title::query()->orderBy('title')->get(['id', 'title', 'format']);
-        $selectedTitleId = $request->integer('title_id') ?: null;
+        $selectedTitle = Title::query()->find($request->old('title_id', $request->integer('title_id') ?: null));
 
-        return view('journal.create', compact('titles', 'selectedTitleId'));
+        return view('journal.create', compact('selectedTitle'));
     }
 
     public function store(JournalEntryRequest $request, ActivityLogger $activityLogger): RedirectResponse
@@ -112,12 +114,12 @@ class JournalController extends Controller
             ->with('toast', ['type' => 'success', 'message' => "{$kind->label()} saved."]);
     }
 
-    public function edit(JournalEntry $journalEntry): View
+    public function edit(Request $request, JournalEntry $journalEntry): View
     {
         $this->authorize('update', $journalEntry);
-        $titles = Title::query()->orderBy('title')->get(['id', 'title', 'format']);
+        $selectedTitle = Title::query()->find($request->old('title_id', $journalEntry->title_id));
 
-        return view('journal.edit', compact('journalEntry', 'titles'));
+        return view('journal.edit', compact('journalEntry', 'selectedTitle'));
     }
 
     public function update(JournalEntryRequest $request, JournalEntry $journalEntry, ActivityLogger $activityLogger): RedirectResponse

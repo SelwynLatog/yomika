@@ -9,15 +9,16 @@
     </div>
     @include('admin._nav')
 
-    <form action="{{ route('admin.titles.index') }}" method="GET" class="glass-card p-4 mb-6 flex flex-wrap gap-3">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search title, alt title, slug..." class="glass-input flex-1 min-w-[220px] text-sm">
-        <select name="media_type" class="glass-input w-44 text-sm">
+    <form action="{{ route('admin.titles.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 flex flex-wrap gap-3">
+        <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search title, alt title, slug..." class="glass-input flex-1 min-w-[220px] text-sm">
+        <select aria-label="Media type" name="media_type" class="glass-input w-44 text-sm">
             <option value="">All Media Types</option>
             @foreach (\App\Enums\MediaType::cases() as $mt)
                 <option value="{{ $mt->value }}" @selected(request('media_type') === $mt->value)>{{ $mt->label() }}</option>
             @endforeach
         </select>
-        <button type="submit" class="glass-btn-primary text-xs">Search</button>
+        <button type="submit" class="glass-btn-primary text-xs">Apply</button>
+        <a href="{{ route('admin.titles.index') }}" class="glass-btn text-xs shrink-0">Reset</a>
     </form>
 
     <div class="space-y-2.5">
@@ -34,11 +35,8 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="{{ route('admin.titles.edit', $t) }}" class="glass-btn !py-1 !px-3 text-xs">Edit</a>
-                    <form action="{{ route('admin.titles.destroy', $t) }}" method="POST" onsubmit="return confirm('Archive this title?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="glass-btn !py-1 !px-3 text-xs text-rose-200">Archive</button>
-                    </form>
+                    <button type="button" class="glass-btn !py-1 !px-3 text-xs glass-btn-danger"
+                            @click="$dispatch('open-confirm', @js(['action' => route('admin.titles.destroy', $t), 'title' => 'Archive ' . $t->title . '?', 'message' => 'It disappears from the catalog and search.', 'label' => 'Archive']))">Archive</button>
                 </div>
             </div>
         @endforeach

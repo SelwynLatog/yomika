@@ -50,31 +50,31 @@
         <x-tabs :tabs="$tabs" :active="$tab" class="mb-5" />
 
         {{-- Filters --}}
-        <form action="{{ route('backlog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <form action="{{ route('backlog.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input type="hidden" name="tab" value="{{ $tab }}">
 
-            <select name="priority" class="glass-input text-sm">
+            <select aria-label="Priority" name="priority" class="glass-input text-sm">
                 <option value="">Any Priority</option>
                 @foreach (\App\Enums\PriorityLevel::cases() as $prio)
                     <option value="{{ $prio->value }}" @selected(request('priority') === $prio->value)>{{ $prio->label() }} Priority</option>
                 @endforeach
             </select>
 
-            <select name="genre" class="glass-input text-sm">
+            <select aria-label="Genre" name="genre" class="glass-input text-sm">
                 <option value="">All Genres</option>
                 @foreach ($genres as $g)
                     <option value="{{ $g->slug }}" @selected(request('genre') === $g->slug)>{{ $g->name }}</option>
                 @endforeach
             </select>
 
-            <select name="length" class="glass-input text-sm">
+            <select aria-label="Length" name="length" class="glass-input text-sm">
                 <option value="">Any Length</option>
                 <option value="short" @selected(request('length') === 'short')>Short ({{ $tab === 'plan_to_watch' ? '<= 13 eps' : '<= 50 ch' }})</option>
                 <option value="medium" @selected(request('length') === 'medium')>Medium ({{ $tab === 'plan_to_watch' ? '14 - 26 eps' : '51 - 150 ch' }})</option>
                 <option value="long" @selected(request('length') === 'long')>Long ({{ $tab === 'plan_to_watch' ? '27+ eps' : '151+ ch' }})</option>
             </select>
 
-            <select name="tag" class="glass-input text-sm">
+            <select aria-label="Tag" name="tag" class="glass-input text-sm">
                 <option value="">Any Tag</option>
                 @foreach ($tags as $t)
                     <option value="{{ $t->id }}" @selected((string) request('tag') === (string) $t->id)>#{{ $t->name }}</option>

@@ -13,7 +13,7 @@
             <p class="text-xs sm:text-sm opacity-75 mt-0.5">Public anime &amp; manga reviews shared across YOMIKA.</p>
         </div>
         <form action="{{ route('reviews.public') }}" method="GET" class="flex items-center gap-2">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search reviews or titles..." class="glass-input text-sm !py-1.5">
+            <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search reviews or titles..." class="glass-input text-sm !py-1.5">
             <button type="submit" class="glass-btn text-xs">Search</button>
         </form>
     </div>

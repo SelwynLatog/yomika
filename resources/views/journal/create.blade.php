@@ -32,14 +32,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label for="journal-title-id" class="field-label">Title (optional)</label>
-                    <select id="journal-title-id" name="title_id" class="glass-input text-sm">
-                        <option value="">General Entry (No specific title)</option>
-                        @foreach ($titles as $t)
-                            <option value="{{ $t->id }}" @selected((string) old('title_id', $selectedTitleId) === (string) $t->id)>
-                                {{ $t->title }} {{ $t->format ? "({$t->format})" : '' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-title-picker id="journal-title-id" :selected="$selectedTitle" placeholder="General entry: search to link a title" class="text-sm" />
                     <x-field-error name="title_id" />
                 </div>
                 <div>

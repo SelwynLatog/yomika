@@ -22,6 +22,7 @@ class PhysicalVolumeRequest extends FormRequest
         return [
             'title_id' => ['required', 'integer', 'exists:titles,id'],
             'volume_number' => ['required', 'integer', 'min:1', 'max:5000'],
+            'volume_to' => ['nullable', 'integer', 'gte:volume_number', 'max:5000'],
             'edition' => ['nullable', 'string', 'max:80'],
             'purchase_date' => ['nullable', 'date'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],

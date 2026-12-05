@@ -6,7 +6,7 @@
     <x-section-nav section="library" />
 
     <div x-data="{
-        addOpen: false,
+        addOpen: @js($errors->any() && old('volume_number') !== null && ! old('_method')),
         editOpen: false,
         editing: {},
         edit(volume) { this.editing = volume; this.editOpen = true; }
@@ -27,15 +27,15 @@
         </div>
 
         @if ($totalOwned > 0 || request()->filled('q') || request()->filled('loan_status'))
-            <form action="{{ route('shelf.index') }}" method="GET" class="glass-card p-4 mb-6 flex flex-wrap items-center gap-3">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Filter by series..." class="glass-input flex-1 min-w-[200px] text-sm">
-                <select name="loan_status" class="glass-input w-48 text-sm">
+            <form action="{{ route('shelf.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 flex flex-wrap items-center gap-3">
+                <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Filter by series..." class="glass-input flex-1 min-w-[200px] text-sm">
+                <select aria-label="Loan status" name="loan_status" class="glass-input w-48 text-sm">
                     <option value="">All Loan Statuses</option>
                     @foreach (\App\Enums\LoanStatus::cases() as $ls)
                         <option value="{{ $ls->value }}" @selected(request('loan_status') === $ls->value)>{{ $ls->label() }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="glass-btn-primary text-xs">Filter</button>
+                <button type="submit" class="glass-btn-primary text-xs">Apply</button>
                 <a href="{{ route('shelf.index') }}" class="glass-btn text-xs">Reset</a>
             </form>
         @endif
@@ -106,11 +106,20 @@
                             @endforeach
                         </div>
 
-                        @if (! empty($group->missing_numbers))
-                            <div class="mt-4 pt-3 border-t border-white/15 text-xs">
-                                <span class="font-semibold opacity-80">Missing Volumes:</span>
-                                <span class="opacity-75">{{ collect($group->missing_numbers)->take(25)->map(fn ($n) => "#{$n}")->implode(', ') }}{{ count($group->missing_numbers) > 25 ? ' +' . (count($group->missing_numbers) - 25) . ' more' : '' }}</span>
-                            </div>
+                        @if (! empty($group->missing_numbers) && $t)
+                            <form action="{{ route('shelf.store') }}" method="POST" class="mt-4 pt-3 border-t border-white/15 text-xs flex flex-wrap items-center justify-between gap-3">
+                                @csrf
+                                <input type="hidden" name="title_id" value="{{ $t->id }}">
+                                <input type="hidden" name="volume_number" value="{{ min($group->missing_numbers) }}">
+                                <input type="hidden" name="volume_to" value="{{ max($group->missing_numbers) }}">
+                                <input type="hidden" name="condition" value="{{ \App\Enums\VolumeCondition::NearMint->value }}">
+                                <input type="hidden" name="loan_status" value="{{ \App\Enums\LoanStatus::Owned->value }}">
+                                <div class="min-w-0">
+                                    <span class="font-semibold opacity-80">Missing:</span>
+                                    <span class="opacity-75">{{ collect($group->missing_numbers)->take(25)->map(fn ($n) => "#{$n}")->implode(', ') }}{{ count($group->missing_numbers) > 25 ? ' +' . (count($group->missing_numbers) - 25) . ' more' : '' }}</span>
+                                </div>
+                                <button type="submit" class="glass-btn !py-1 !px-3 text-xs">Mark all {{ count($group->missing_numbers) }} as owned</button>
+                            </form>
                         @endif
                     </div>
                 @endforeach
@@ -125,26 +134,27 @@
                 @csrf
                 <div>
                     <label for="shelf-title-id" class="field-label">Manga Series</label>
-                    <select id="shelf-title-id" name="title_id" required class="glass-input text-sm">
-                        <option value="">Choose series...</option>
-                        @foreach ($mangaTitles as $mt)
-                            <option value="{{ $mt->id }}">{{ $mt->title }} {{ $mt->volumes_total ? "({$mt->volumes_total} vols)" : '' }}</option>
-                        @endforeach
-                    </select>
+                    <x-title-picker id="shelf-title-id" media="manga" placeholder="Search a manga series..." class="text-sm" />
                     <x-field-error name="title_id" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="shelf-volume-number" class="field-label">Volume #</label>
-                        <input id="shelf-volume-number" type="number" name="volume_number" min="1" required value="1" class="glass-input text-sm">
+                        <label for="shelf-volume-number" class="field-label">From Volume #</label>
+                        <input id="shelf-volume-number" type="number" name="volume_number" min="1" required value="{{ old('volume_number', 1) }}" class="glass-input text-sm">
                         <x-field-error name="volume_number" />
                     </div>
                     <div>
-                        <label for="shelf-edition" class="field-label">Edition</label>
-                        <input id="shelf-edition" type="text" name="edition" value="Standard" placeholder="Standard, Deluxe, Omnibus" class="glass-input text-sm">
-                        <x-field-error name="edition" />
+                        <label for="shelf-volume-to" class="field-label">To Volume # (optional)</label>
+                        <input id="shelf-volume-to" type="number" name="volume_to" min="1" value="{{ old('volume_to') }}" placeholder="Same volume" class="glass-input text-sm">
+                        <x-field-error name="volume_to" />
                     </div>
+                </div>
+
+                <div>
+                    <label for="shelf-edition" class="field-label">Edition</label>
+                    <input id="shelf-edition" type="text" name="edition" value="{{ old('edition', 'Standard') }}" placeholder="Standard, Deluxe, Omnibus" class="glass-input text-sm">
+                    <x-field-error name="edition" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">

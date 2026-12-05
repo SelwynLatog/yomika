@@ -47,6 +47,7 @@
     @yomika-toast.window="showToast($event.detail.message, $event.detail.type || 'info')"
     @open-quick-add.window="openQuickAdd($event.detail)"
     @open-report.window="openReport($event.detail)"
+    @open-confirm.window="openConfirm($event.detail)"
     class="min-h-screen relative overflow-x-hidden pb-28 lg:pb-24"
 >
     {{-- Full-bleed Wallpaper Stage (dual layer for crossfade, max 8% neutral scrim). Layer B stays display:none until a crossfade runs. --}}
@@ -421,6 +422,17 @@
                 </div>
             </form>
         </x-modal>
+
+        {{-- Global confirmation for destructive actions: $dispatch('open-confirm', { action, title, message, label }) --}}
+        <x-modal show="confirmDialog.open" title-expr="confirmDialog.title">
+            <p class="text-sm opacity-85" x-text="confirmDialog.message"></p>
+            <form :action="confirmDialog.action" method="POST" class="flex items-center justify-end gap-2 mt-5">
+                @csrf
+                @method('DELETE')
+                <button type="button" @click="confirmDialog.open = false" class="glass-btn">Cancel</button>
+                <button type="submit" class="glass-btn glass-btn-danger" x-text="confirmDialog.label"></button>
+            </form>
+        </x-modal>
     @endauth
 
     <script>
@@ -482,6 +494,7 @@
                 toasts: [],
                 quickAdd: { open: false, titleId: null, titleName: '', mediaType: 'anime', status: 'watching' },
                 reportModal: { open: false, type: 'journal_entry', id: null, label: '' },
+                confirmDialog: { open: false, action: '', title: '', message: '', label: 'Delete' },
                 showToast(message, type = 'info') {
                     const id = Date.now() + Math.random();
                     this.toasts.push({ id, message, type });
@@ -526,12 +539,29 @@
                         { value: 'plan_to_watch', label: 'Plan to Watch' }
                     ];
                 },
+                openConfirm(detail) {
+                    this.confirmDialog = { open: true, label: 'Delete', message: '', ...detail };
+                },
                 openReport(detail) {
                     this.reportModal.type = detail.type;
                     this.reportModal.id = detail.id;
                     this.reportModal.label = detail.label || 'Item';
                     this.reportModal.open = true;
                 }
+            };
+        }
+
+        /** Tab state that is mirrored to ?tab= so refresh, Back and shared links keep the tab. */
+        function urlTab(initial) {
+            return {
+                tab: initial,
+                init() {
+                    this.$watch('tab', (value) => {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('tab', value);
+                        history.replaceState(null, '', url);
+                    });
+                },
             };
         }
 
@@ -555,7 +585,9 @@
                     this.loading = true;
                     this.open = true;
                     try {
-                        const res = await fetch(this.url + '?q=' + encodeURIComponent(q), {
+                        const url = new URL(this.url, window.location.origin);
+                        url.searchParams.set('q', q);
+                        const res = await fetch(url, {
                             headers: { 'Accept': 'application/json' }
                         });
                         const data = await res.json();

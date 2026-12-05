@@ -14,11 +14,11 @@
     </div>
 
     {{-- Filters --}}
-    <form action="{{ route('catalog.index') }}" method="GET" class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 relative z-20">
+    <form action="{{ route('catalog.index') }}" method="GET" data-auto-submit class="glass-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 relative z-20">
         <div class="relative lg:col-span-3"
              x-data="searchSuggest({ url: '{{ route('catalog.suggest') }}', initial: @js(request('q', '')) })"
              @click.outside="open = false">
-            <input type="search" name="q" x-model="query"
+            <input type="search" aria-label="Search" name="q" x-model="query"
                    @input.debounce.180ms="fetchResults()"
                    @focus="if (items.length) open = true"
                    @keydown.arrow-down.prevent="move(1)"
@@ -48,43 +48,45 @@
             </div>
         </div>
 
-        <select name="media_type" class="glass-input lg:col-span-2 text-sm">
+        <select aria-label="Media type" name="media_type" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Types</option>
             @foreach (\App\Enums\MediaType::cases() as $mt)
                 <option value="{{ $mt->value }}" @selected(request('media_type') === $mt->value)>{{ $mt->label() }}</option>
             @endforeach
         </select>
 
-        <select name="genre" class="glass-input lg:col-span-2 text-sm">
+        <select aria-label="Genre" name="genre" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Genres</option>
             @foreach ($genres as $g)
                 <option value="{{ $g->slug }}" @selected(request('genre') === $g->slug)>{{ $g->name }}</option>
             @endforeach
         </select>
 
-        <select name="format" class="glass-input lg:col-span-2 text-sm">
+        <select aria-label="Format" name="format" class="glass-input lg:col-span-2 text-sm">
             <option value="">All Formats</option>
             @foreach ($formats as $fmt)
                 <option value="{{ $fmt }}" @selected(request('format') === $fmt)>{{ $fmt }}</option>
             @endforeach
         </select>
 
-        <select name="year" class="glass-input lg:col-span-1 text-sm min-w-[82px]">
+        <select aria-label="Year" name="year" class="glass-input lg:col-span-1 text-sm min-w-[82px]">
             <option value="">Year</option>
             @foreach ($years as $yr)
                 <option value="{{ $yr }}" @selected((string) request('year') === (string) $yr)>{{ $yr }}</option>
             @endforeach
         </select>
 
-        <div class="flex gap-2 lg:col-span-2">
-            <select name="sort" class="glass-input text-sm flex-1 min-w-[100px]">
-                <option value="popular" @selected($sort === 'popular')>Popular</option>
-                <option value="rating" @selected($sort === 'rating')>Top Rated</option>
-                <option value="latest" @selected($sort === 'latest')>Recently Added</option>
-                <option value="year_desc" @selected($sort === 'year_desc')>Newest Year</option>
-                <option value="title_asc" @selected($sort === 'title_asc')>A - Z</option>
-            </select>
-            <button type="submit" class="glass-btn-primary !px-3.5 text-xs shrink-0">Filter</button>
+        <select aria-label="Sort order" name="sort" class="glass-input text-sm lg:col-span-2">
+            <option value="popular" @selected($sort === 'popular')>Popular</option>
+            <option value="rating" @selected($sort === 'rating')>Top Rated</option>
+            <option value="latest" @selected($sort === 'latest')>Recently Added</option>
+            <option value="year_desc" @selected($sort === 'year_desc')>Newest Year</option>
+            <option value="title_asc" @selected($sort === 'title_asc')>A - Z</option>
+        </select>
+
+        <div class="flex items-center justify-end gap-2 sm:col-span-2 lg:col-span-12">
+            <button type="submit" class="glass-btn-primary !py-1.5 text-xs">Apply</button>
+            <a href="{{ route('catalog.index') }}" class="glass-btn !py-1.5 text-xs">Reset</a>
         </div>
     </form>
 

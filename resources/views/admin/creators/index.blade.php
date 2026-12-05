@@ -20,15 +20,16 @@
         </form>
 
         <div class="lg:col-span-2 space-y-3">
-            <form action="{{ route('admin.creators.index') }}" method="GET" class="glass-card p-3 flex flex-wrap gap-2">
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search creators..." class="glass-input flex-1 text-sm">
-                <select name="kind" class="glass-input w-36 text-sm">
+            <form action="{{ route('admin.creators.index') }}" method="GET" data-auto-submit class="glass-card p-3 flex flex-wrap gap-2">
+                <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search creators..." class="glass-input flex-1 text-sm">
+                <select aria-label="Kind" name="kind" class="glass-input w-36 text-sm">
                     <option value="">All Kinds</option>
                     @foreach (\App\Enums\CreatorKind::cases() as $ck)
                         <option value="{{ $ck->value }}" @selected(request('kind') === $ck->value)>{{ $ck->label() }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="glass-btn-primary text-xs">Filter</button>
+                <button type="submit" class="glass-btn-primary text-xs">Apply</button>
+                <a href="{{ route('admin.creators.index') }}" class="glass-btn text-xs shrink-0">Reset</a>
             </form>
 
             @foreach ($creators as $creator)
@@ -45,11 +46,8 @@
                         <span class="text-xs opacity-75">{{ $creator->titles_count }} titles</span>
                         <button type="submit" class="glass-btn !py-1.5 !px-3 text-xs">Save</button>
                     </form>
-                    <form action="{{ route('admin.creators.destroy', $creator) }}" method="POST" onsubmit="return confirm('Delete creator?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="glass-btn !py-1.5 !px-3 text-xs text-rose-200">Delete</button>
-                    </form>
+                    <button type="button" class="glass-btn !py-1.5 !px-3 text-xs glass-btn-danger"
+                            @click="$dispatch('open-confirm', @js(['action' => route('admin.creators.destroy', $creator), 'title' => 'Delete ' . $creator->name . '?', 'message' => 'It is removed from every title it is credited on.', 'label' => 'Delete']))">Delete</button>
                 </div>
             @endforeach
 

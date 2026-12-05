@@ -44,11 +44,8 @@
             <div class="flex flex-wrap items-center gap-2">
                 @if ($isOwner)
                     <a href="{{ route('collections.edit', $collection) }}" class="glass-btn text-xs">Edit Info</a>
-                    <form action="{{ route('collections.destroy', $collection) }}" method="POST" onsubmit="return confirm('Delete this collection?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="glass-btn text-xs text-rose-200 hover:bg-rose-500/25">Delete</button>
-                    </form>
+                    <button type="button" class="glass-btn text-xs glass-btn-danger"
+                            @click="$dispatch('open-confirm', @js(['action' => route('collections.destroy', $collection), 'title' => 'Delete ' . $collection->name . '?', 'message' => 'The collection is deleted. The titles stay in the catalog and your library.', 'label' => 'Delete']))">Delete</button>
                 @else
                     <button type="button" @click="$dispatch('open-report', { type: 'collection', id: {{ $collection->id }}, label: @js($collection->name) })" class="glass-btn text-xs">Report</button>
                 @endif
@@ -58,12 +55,10 @@
         @if ($isOwner)
             <form action="{{ route('collections.titles.add', $collection) }}" method="POST" class="glass-card p-4 mb-6 flex flex-wrap items-center gap-3">
                 @csrf
-                <select name="title_id" required class="glass-input flex-1 min-w-[220px] text-sm">
-                    <option value="">Select a catalog title to add...</option>
-                    @foreach ($allTitles as $t)
-                        <option value="{{ $t->id }}">{{ $t->title }} {{ $t->format ? "({$t->format})" : '' }}</option>
-                    @endforeach
-                </select>
+                <div class="flex-1 min-w-[220px]">
+                    <label for="collection-add-title" class="sr-only">Title to add</label>
+                    <x-title-picker id="collection-add-title" placeholder="Search a title to add..." class="text-sm" />
+                </div>
                 <button type="submit" class="glass-btn-primary text-xs">+ Add to Collection</button>
                 <span x-show="saving" class="text-xs opacity-80">Saving order...</span>
             </form>
@@ -72,7 +67,7 @@
         @if (empty($initialItems))
             <x-empty-state title="Collection is empty" description="Use the picker above or any title page to add stories here." />
         @else
-            <p x-show="canEdit" class="text-xs opacity-75 mb-3">Drag cards to reorder — changes save automatically.</p>
+            <p x-show="canEdit" class="text-xs opacity-75 mb-3">Drag cards or use the arrows to reorder. Changes save automatically.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 <template x-for="(item, idx) in items" :key="item.id">
                     <div :draggable="canEdit"
@@ -93,10 +88,16 @@
                             </div>
                         </div>
                         <template x-if="canEdit">
+                            <div class="flex flex-col gap-1">
+                                <button type="button" @click="move(idx, -1)" :disabled="idx === 0" class="glass-icon-btn !w-7 !h-7 !text-sm disabled:opacity-30" :aria-label="'Move ' + item.title + ' up'">&uarr;</button>
+                                <button type="button" @click="move(idx, 1)" :disabled="idx === items.length - 1" class="glass-icon-btn !w-7 !h-7 !text-sm disabled:opacity-30" :aria-label="'Move ' + item.title + ' down'">&darr;</button>
+                            </div>
+                        </template>
+                        <template x-if="canEdit">
                             <form :action="item.remove_url" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="glass-btn !px-2.5 !py-1 text-xs text-rose-200" title="Remove">&times;</button>
+                                <button type="submit" class="glass-btn glass-btn-danger !px-2.5 !py-1 text-xs" :aria-label="'Remove ' + item.title + ' from collection'">&times;</button>
                             </form>
                         </template>
                     </div>
@@ -125,9 +126,19 @@
                 this.items.splice(idx, 0, moved);
                 this.dragIndex = idx;
             },
-            async drop() {
+            drop() {
                 if (!this.canEdit) return;
                 this.dragIndex = null;
+                this.save();
+            },
+            move(idx, step) {
+                const target = idx + step;
+                if (!this.canEdit || target < 0 || target >= this.items.length) return;
+                const [moved] = this.items.splice(idx, 1);
+                this.items.splice(target, 0, moved);
+                this.save();
+            },
+            async save() {
                 this.saving = true;
                 try {
                     const res = await fetch(this.reorderUrl, {

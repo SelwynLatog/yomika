@@ -7,9 +7,9 @@
     @include('admin._nav')
 
     <form action="{{ route('admin.activity.index') }}" method="GET" class="glass-card p-4 mb-6 flex flex-wrap gap-3">
-        <input type="search" name="action" value="{{ request('action') }}" placeholder="Filter action (e.g. completed, admin_)" class="glass-input w-56 text-sm">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Search description..." class="glass-input flex-1 min-w-[200px] text-sm">
-        <button type="submit" class="glass-btn-primary text-xs">Filter</button>
+        <input type="search" aria-label="Action" name="action" value="{{ request('action') }}" placeholder="Filter action (e.g. completed, admin_)" class="glass-input w-56 text-sm">
+        <input type="search" aria-label="Search" name="q" value="{{ request('q') }}" placeholder="Search description..." class="glass-input flex-1 min-w-[200px] text-sm">
+        <button type="submit" class="glass-btn-primary text-xs">Search</button>
     </form>
 
     <div class="space-y-2">
