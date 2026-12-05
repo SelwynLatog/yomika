@@ -36,7 +36,8 @@ A guided tour of the main workflows is in [DEMO.md](DEMO.md).
 
 **Journal and community**
 - Write reviews, journal entries and short "moments". Each can be private or public, and spoilers can be marked so they stay blurred until someone reveals them.
-- Read **Community Reviews** from every member, and report anything that breaks the rules.
+- Read **Community Reviews** from every member, or only from the people you follow, and report anything that breaks the rules.
+- Every member has a public **profile** with their library totals, favourites, public reviews and collections. Follow the members whose taste you trust, and get notified when someone follows you.
 - Build **collections** (ordered, drag to reorder) and share the public ones by link.
 
 **Physical shelf**
@@ -60,8 +61,9 @@ A guided tour of the main workflows is in [DEMO.md](DEMO.md).
 | ![Home dashboard](docs/screenshots/home.jpg) **Home.** What you're in the middle of, your library at a glance, and what's next in the backlog. | ![Library](docs/screenshots/library.jpg) **Library.** Every entry, filtered by status, media, tag or rating, in a grid or a list. |
 | ![Catalog](docs/screenshots/catalog.jpg) **Catalog.** Search and filter the whole catalog, with or without an account. | ![Title page](docs/screenshots/title.jpg) **Title page.** Synopsis, related titles, your entry and the community's reviews. |
 | ![Stats](docs/screenshots/stats.jpg) **Stats.** Monthly activity and where your library stands. | ![Yearbook](docs/screenshots/yearbook.jpg) **Yearbook.** Your year in stories, with its five highlights. |
-| ![Physical shelf](docs/screenshots/shelf.jpg) **Shelf.** Owned volumes, spend, loans and missing gaps. | ![Community reviews](docs/screenshots/reviews.jpg) **Community reviews.** Public reviews from every member, spoilers blurred. |
-| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) **Admin.** Platform totals, community activity and moderation. | <img src="docs/screenshots/mobile-home.jpg" alt="YOMIKA on a phone" width="260"> **On a phone.** The same app, with bottom navigation and the Continue pill in reach of a thumb. |
+| ![Member profile](docs/screenshots/profile.jpg) **Profiles.** A member's totals, followers, favourites and who they follow. | ![Community reviews](docs/screenshots/reviews.jpg) **Community reviews.** Public reviews from everyone or just the people you follow, spoilers blurred. |
+| ![Physical shelf](docs/screenshots/shelf.jpg) **Shelf.** Owned volumes, spend, loans and missing gaps. | ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) **Admin.** Platform totals, community activity and moderation. |
+| <img src="docs/screenshots/mobile-home.jpg" alt="YOMIKA on a phone" width="260"> **On a phone.** The same app, with bottom navigation and the Continue pill in reach of a thumb. | |
 
 ---
 
@@ -108,7 +110,7 @@ php artisan serve        # http://127.0.0.1:8000
 
 With Laragon, put the project in `C:\laragon\www\yomika` and open `http://yomika.test`. `composer dev` runs the server and Vite together while you work on the frontend.
 
-**What seeding creates.** In a local environment, `--seed` builds the full demo: the catalog, the demo accounts below, and a simulated community of 24 members with a year of history behind them. In production it seeds only settings and genres. Running `php artisan db:seed` again skips community members who already exist.
+**What seeding creates.** In a local environment, `--seed` builds the full demo: the catalog, the demo accounts below, and a simulated community of 24 members with a year of history behind them, who already follow one another. In production it seeds only settings and genres. Running `php artisan db:seed` again skips community members who already exist.
 
 ---
 
@@ -177,7 +179,7 @@ Each user can pick their own wallpaper and tune the glass (blur, frost, tint, li
 php artisan test
 ```
 
-81 feature tests run against an in-memory SQLite database, so they never touch your MySQL data. They cover authentication and suspension, authorization between users, the progress and status rules, the shelf, collections, reports and moderation, password reset links, the admin pages and the community seeder. GitHub Actions builds the assets and runs the suite on every push to `main`.
+90 feature tests run against an in-memory SQLite database, so they never touch your MySQL data. They cover authentication and suspension, authorization between users, the progress and status rules, the shelf, collections, profiles and follows, reports and moderation, password reset links, the admin pages and the community seeder. GitHub Actions builds the assets and runs the suite on every push to `main`.
 
 Code style is enforced with Laravel Pint: `vendor/bin/pint`.
 

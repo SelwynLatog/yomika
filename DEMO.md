@@ -43,31 +43,38 @@ Sign in as `mika_reads` (or register a new account to start from nothing).
 3. Edit or delete your own entries. Other members' entries can't be edited, and the server refuses it even if the URL is typed in.
 4. On someone else's review, choose **Report** and give a reason. The report lands in the admin's moderation queue.
 
-## 4. Collections
+## 4. Profiles and following
+
+1. Click any @username on a review or a collection to open that member's profile at `/u/{username}`. It shows their library totals, follower and following counts, favourites, recent public reviews, public collections and who they follow. Private journal entries, private collections and the shelf never appear there.
+2. Choose **Follow**. The other member gets a notification (unless they turned it off in **Settings** → **Notifications**), and the button becomes **Unfollow**. You can't follow yourself, and suspended accounts have no profile.
+3. In **Reviews**, switch from **Everyone** to **Following** to read only the people you follow. The seeded members already follow 3–8 others with similar tastes, so `mika_reads` has a feed from the start.
+4. **Profile** in the account menu opens your own page, with **Stats** and **Edit Profile** buttons.
+
+## 5. Collections
 
 1. **Library** → **Collections** → **+ New Collection**. Give it a name and description, and make it public or private.
 2. Add titles with **+ Add to Collection** on a title page, then drag to reorder them.
 3. Public collections have a shareable page (**View Public Page**) that anyone can open without signing in.
 
-## 5. Physical shelf
+## 6. Physical shelf
 
 1. **Library** → **Shelf** lists the volumes you own, grouped by series, with spend, loans and progress per series.
 2. **+ Add Volume** adds one volume, or a range when you fill in the last volume too, with edition, condition, price and purchase date.
 3. Each series lists its missing volumes. **Mark all as owned** fills the gap in one step.
 4. Mark a volume as lent or borrowed and record who has it.
 
-## 6. Stats and yearbook
+## 7. Stats and yearbook
 
 1. **Stats** shows monthly completions and progress logs, the status breakdown, favourite genres, and totals: completions, episodes, chapters, mean score and shelf spend.
 2. **Yearbook** recaps one year: completions, episodes and chapters, average score, and the top five titles. Every year since the account was created can be picked.
 
-## 7. Settings
+## 8. Settings
 
 1. **Settings** → **Account**: profile, bio, avatar and password.
 2. **Settings** → **Appearance**: pick a wallpaper and tune the glass (blur, frost, tint, light or dark text), starting from a preset. These preferences are saved in the browser.
-3. **Settings** → **Notifications**: choose which notifications to receive.
+3. **Settings** → **Notifications**: choose which notifications to receive, including new followers.
 
-## 8. Administration
+## 9. Administration
 
 Sign out and sign in as `admin`. Open **Admin** from the account menu.
 
@@ -84,7 +91,7 @@ Sign out and sign in as `admin`. Open **Admin** from the account menu.
 
 | Area | Where to see it |
 |---|---|
-| Create, read, update, delete | Library entries, journal entries, collections, shelf volumes, tags, and in Admin: titles, genres, creators, users |
+| Create, read, update, delete | Library entries, journal entries, collections, shelf volumes, tags, follows, and in Admin: titles, genres, creators, users |
 | Authentication and roles | Sign-in by username or email, registration, suspension, admin-only pages, ownership checks on every member's data |
 | Analytics | Stats charts, yearly yearbook, admin dashboard trends and most tracked titles |
-| Special features | Progress rules and history, Continue pill, backlog Surprise Me, public collections, spoiler-safe reviews, reports and moderation, password reset links, MyAnimeList sync commands, physical shelf with loans and gap filling |
+| Special features | Progress rules and history, Continue pill, backlog Surprise Me, public profiles and following, public collections, spoiler-safe reviews, reports and moderation, password reset links, MyAnimeList sync commands, physical shelf with loans and gap filling |
