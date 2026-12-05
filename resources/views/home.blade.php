@@ -239,7 +239,7 @@
                 @forelse ($publicReviews as $review)
                     <div class="glass-card p-4">
                         <div class="flex items-center justify-between gap-2 text-xs opacity-80">
-                            <span class="font-semibold">{{ '@' . $review->user->username }}</span>
+                            <a href="{{ route('users.show', $review->user) }}" class="font-semibold hover:underline">{{ '@' . $review->user->username }}</a>
                             <div class="flex items-center gap-2">
                                 @if ($review->rating)
                                     <span class="font-bold text-accent-text">★ {{ $review->rating }}/10</span>

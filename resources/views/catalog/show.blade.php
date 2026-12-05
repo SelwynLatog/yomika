@@ -346,7 +346,7 @@
                 <div class="glass-card p-5" x-data="{ reveal: {{ $review->contains_spoilers ? 'false' : 'true' }} }">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs opacity-80">
                         <div class="flex items-center gap-2">
-                            <span class="font-bold">{{ $review->user->name }} ({{ '@' . $review->user->username }})</span>
+                            <span class="font-bold">{{ $review->user->name }} (<a href="{{ route('users.show', $review->user) }}" class="hover:underline">{{ '@' . $review->user->username }}</a>)</span>
                             <span>&middot; {{ $review->entry_date?->format('M j, Y') }}</span>
                         </div>
                         <div class="flex items-center gap-2">

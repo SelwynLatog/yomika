@@ -7,7 +7,7 @@
         <div class="max-w-2xl">
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="glass-badge badge-completed">Public Collection</span>
-                <span class="text-xs opacity-80">Curated by {{ $collection->user->name }} ({{ '@' . $collection->user->username }})</span>
+                <span class="text-xs opacity-80">Curated by {{ $collection->user->name }} (<a href="{{ route('users.show', $collection->user) }}" class="hover:underline">{{ '@' . $collection->user->username }}</a>)</span>
             </div>
             <h1 class="text-2xl sm:text-3xl">{{ $collection->name }}</h1>
             @if ($collection->description)

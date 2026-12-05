@@ -4,9 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PasswordUpdateRequest;
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Models\ActivityLog;
-use App\Models\Collection;
-use App\Models\LibraryEntry;
 use App\Services\ActivityLogger;
 use App\Support\Wallpaper;
 use Illuminate\Http\RedirectResponse;
@@ -16,32 +13,9 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
-    public function profile(Request $request): View
+    public function profile(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
-        $favorites = LibraryEntry::query()
-            ->forUser($user)
-            ->where('is_favorite', true)
-            ->with('title')
-            ->latest('updated_at')
-            ->limit(12)
-            ->get();
-
-        $collections = Collection::query()
-            ->forUser($user)
-            ->withCount('titles')
-            ->latest('updated_at')
-            ->limit(6)
-            ->get();
-
-        $recentActivity = ActivityLog::query()
-            ->forUser($user)
-            ->latest('created_at')
-            ->limit(10)
-            ->get();
-
-        return view('account.profile', compact('user', 'favorites', 'collections', 'recentActivity'));
+        return redirect()->route('users.show', $request->user());
     }
 
     public function settings(Request $request): View

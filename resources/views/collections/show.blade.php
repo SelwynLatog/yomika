@@ -28,7 +28,7 @@
                     <span class="glass-badge {{ $collection->is_public ? 'badge-completed' : 'badge-plan' }}">
                         {{ $collection->is_public ? 'Public Collection' : 'Private Collection' }}
                     </span>
-                    <span class="text-xs opacity-75">by {{ '@' . $collection->user->username }} &middot; {{ count($initialItems) }} titles</span>
+                    <span class="text-xs opacity-75">by <a href="{{ route('users.show', $collection->user) }}" class="hover:underline">{{ '@' . $collection->user->username }}</a> &middot; {{ count($initialItems) }} titles</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl">{{ $collection->name }}</h1>
                 @if ($collection->description)

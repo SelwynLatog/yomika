@@ -22,6 +22,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShelfController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Public discovery & catalog routes
@@ -33,6 +34,7 @@ Route::get('/genres/{genre:slug}', [CatalogController::class, 'genre'])->name('g
 Route::get('/creators/{creator:slug}', [CatalogController::class, 'creator'])->name('creators.show');
 Route::get('/c/{collection:slug}', [CollectionController::class, 'publicShow'])->name('collections.public');
 Route::get('/reviews', [JournalController::class, 'publicReviews'])->name('reviews.public');
+Route::get('/u/{user:username}', [UserProfileController::class, 'show'])->name('users.show');
 
 // Guest authentication routes
 Route::middleware('guest')->group(function () {
