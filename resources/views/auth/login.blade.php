@@ -11,8 +11,7 @@
 
         <div>
             <label for="login" class="block text-xs font-semibold uppercase tracking-wider opacity-80 mb-1.5">Email or Username</label>
-            <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus
-                   placeholder="selwatch or selwatch@gmail.com" class="glass-input">
+            <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus class="glass-input">
         </div>
 
         <div>
